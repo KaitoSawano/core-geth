@@ -1786,20 +1786,20 @@ func setEthashDatasetDir(ctx *cli.Context, cfg *ethconfig.Config) {
 		cfg.Ethash.DatasetDir = ctx.String(EthashDatasetDirFlag.Name)
 
 	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Ethash.DatasetDir == ethconfig.Defaults.Ethash.DatasetDir:
-		// ECIP-1099 is set, use etchash dir for DAGs instead
+		// ECIP-1099 is set, use xephash dir for DAGs instead
 		home := homeDir()
 
 		if runtime.GOOS == "darwin" {
-			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Etchash")
+			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Xephash")
 		} else if runtime.GOOS == "windows" {
 			localappdata := os.Getenv("LOCALAPPDATA")
 			if localappdata != "" {
-				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Etchash")
+				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Xephash")
 			} else {
-				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Etchash")
+				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
 			}
 		} else {
-			cfg.Ethash.DatasetDir = filepath.Join(home, ".etchash")
+			cfg.Ethash.DatasetDir = filepath.Join(home, ".xephash")
 		}
 	}
 }
@@ -1810,8 +1810,8 @@ func setEthashCacheDir(ctx *cli.Context, cfg *eth.Config) {
 		cfg.Ethash.CacheDir = ctx.String(EthashCacheDirFlag.Name)
 
 	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Ethash.CacheDir == ethconfig.Defaults.Ethash.CacheDir:
-		// ECIP-1099 is set, use etchash dir for caches instead
-		cfg.Ethash.CacheDir = "etchash"
+		// ECIP-1099 is set, use xephash dir for caches instead
+		cfg.Ethash.CacheDir = "xephash"
 	}
 }
 

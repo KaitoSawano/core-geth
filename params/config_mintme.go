@@ -72,7 +72,7 @@ var (
 		// Cancun
 		EIP5656FBlock: big.NewInt(8784700),
 
-		ECIP1099FBlock: nil, // Etchash
+		ECIP1099FBlock: nil, // Xephash
 
 		DisposalBlock:      big.NewInt(0), // Dispose difficulty bomb
 		ECIP1017FBlock:     nil,           // Xepay's disinflationary monetary policy

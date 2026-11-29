@@ -61,8 +61,8 @@ Networks selectable with a flag in the `geth` program built from this repository
 
 | Network                     | Flag        | Consensus     | Status                                                  |
 | ---                         | ---         | ---           | ---                                                     |
-| Xepay (ETC)      | `--classic` | PoW (etchash) | supported                                               |
-| Mordor (ETC testnet)        | `--mordor`  | PoW (etchash) | supported                                               |
+| Xepay (ETC)      | `--classic` | PoW (xephash) | supported                                               |
+| Mordor (ETC testnet)        | `--mordor`  | PoW (xephash) | supported                                               |
 | MintMe.com Coin (MINTME)    | `--mintme`  | PoW           | supported                                               |
 | Private chains              | genesis file | PoW / PoA    | supported                                               |
 | Ephemeral development chain | `--dev`     | PoA           | supported                                               |

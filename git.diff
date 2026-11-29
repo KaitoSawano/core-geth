@@ -14320,7 +14320,7 @@ index a1f0534fe..dcb9faecd 100644
 --  	EthashDatasetDirFlag = DirectoryFlag{
 --  		Name:  "ethash.dagdir",
 --++<<<<<<< HEAD
--- +		Usage: "Directory to store the [ethash|etchash] mining DAGs based on supported network",
+-- +		Usage: "Directory to store the [ethash|xephash] mining DAGs based on supported network",
 -- +		Value: DirectoryString(eth.DefaultConfig.Ethash.DatasetDir),
 --++=======
 --+ 		Usage: "Directory to store the ethash mining DAGs",
@@ -14497,19 +14497,19 @@ index a1f0534fe..dcb9faecd 100644
 -- +		cfg.Ethash.DatasetDir = ctx.GlobalString(EthashDatasetDirFlag.Name)
 -- +
 -- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Ethash.DatasetDir == eth.DefaultConfig.Ethash.DatasetDir:
--- +		// ECIP-1099 is set, use etchash dir for DAGs instead
+-- +		// ECIP-1099 is set, use xephash dir for DAGs instead
 -- +		home := HomeDir()
 -- +		if runtime.GOOS == "darwin" {
--- +			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Etchash")
+-- +			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Xephash")
 -- +		} else if runtime.GOOS == "windows" {
 -- +			localappdata := os.Getenv("LOCALAPPDATA")
 -- +			if localappdata != "" {
--- +				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Etchash")
+-- +				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Xephash")
 -- +			} else {
--- +				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Etchash")
+-- +				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
 -- +			}
 -- +		} else {
--- +			cfg.Ethash.DatasetDir = filepath.Join(home, ".etchash")
+-- +			cfg.Ethash.DatasetDir = filepath.Join(home, ".xephash")
 -- +		}
 -+ +	if compatErr := confp.Compatible(&headHeight, config, newConfig); compatErr != nil {
 -+ +		t.Fatal(err)
@@ -14530,8 +14530,8 @@ index a1f0534fe..dcb9faecd 100644
 -+ +	db := rawdb.NewMemoryDatabase()
 -  +
 -- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Ethash.CacheDir == eth.DefaultConfig.Ethash.CacheDir:
--- +		// ECIP-1099 is set, use etchash dir for caches instead
--- +		cfg.Ethash.CacheDir = "etchash"
+-- +		// ECIP-1099 is set, use xephash dir for caches instead
+-- +		cfg.Ethash.CacheDir = "xephash"
 --  	}
 -- -	if ctx.GlobalIsSet(EthashDatasetDirFlag.Name) {
 -- -		cfg.Ethash.DatasetDir = ctx.GlobalString(EthashDatasetDirFlag.Name)

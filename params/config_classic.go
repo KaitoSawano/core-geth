@@ -84,7 +84,7 @@ var (
 
 		ECBP1100FBlock:           big.NewInt(11_380_000), // ETA 09 Oct 2020
 		ECBP1100DeactivateFBlock: big.NewInt(19_250_000), // ETA 31 Jan 2023 (== Spiral hard fork)
-		ECIP1099FBlock:           big.NewInt(11_700_000), // Etchash (DAG size limit)
+		ECIP1099FBlock:           big.NewInt(11_700_000), // Xephash (DAG size limit)
 
 		// Berlin eq, aka Magneto
 		EIP2565FBlock: big.NewInt(13_189_133),

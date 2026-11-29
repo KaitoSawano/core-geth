@@ -203,7 +203,7 @@ type BlockHeadersRLPPacket struct {
 const maxBlockTransactions = 5000
 
 // maxBlockUncles is the maximum number of uncles a block can contain, per the
-// ethash/etchash consensus rules. Blocks announcing more cannot be valid.
+// ethash/xephash consensus rules. Blocks announcing more cannot be valid.
 const maxBlockUncles = 2
 
 // NewBlockPacket is the network packet for the block propagation message. It is

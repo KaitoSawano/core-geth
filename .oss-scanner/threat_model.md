@@ -1,6 +1,6 @@
 # CoreGeth threat model
 
-CoreGeth is a full-node client for Xepay (ETC) and its Mordor testnet, based on go-ethereum v1.13.14 with individual upstream backports since. It validates blocks under proof of work (etchash), relays blocks and transactions over devp2p, serves peers and JSON-RPC, and can mine.
+CoreGeth is a full-node client for Xepay (ETC) and its Mordor testnet, based on go-ethereum v1.13.14 with individual upstream backports since. It validates blocks under proof of work (xephash), relays blocks and transactions over devp2p, serves peers and JSON-RPC, and can mine.
 
 CoreGeth runs on most of the ETC network. A bug that every node on a version shares is therefore a network-level problem, not a single-host one: a consensus divergence splits the network, and a crash that a relayed block or transaction can trigger takes most of the network down at once.
 
@@ -51,7 +51,7 @@ Cost proportional to the input, and per-peer state freed on disconnect, are expe
 
 These have no upstream project reviewing them:
 
-- `consensus/ethash`: etchash, difficulty calculation, block rewards.
+- `consensus/ethash`: xephash, difficulty calculation, block rewards.
 - `params/` and `params/types/`: the chain configurations for ETC and Mordor. A wrong activation block, or a rule enabled on the wrong chain, is a consensus bug.
 - Mining (`miner/`) and proof-of-work block propagation (`eth/fetcher`, `eth/handler*.go`), which upstream removed after moving to proof of stake.
 

@@ -74,7 +74,7 @@ var (
 		EIP2929FBlock: big.NewInt(3_985_893),
 		EIP2930FBlock: big.NewInt(3_985_893),
 
-		ECIP1099FBlock: big.NewInt(2_520_000), // Etchash
+		ECIP1099FBlock: big.NewInt(2_520_000), // Xephash
 
 		// London (partially), aka Mystique
 		EIP3529FBlock: big.NewInt(5_520_000),

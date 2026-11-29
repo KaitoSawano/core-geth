@@ -161,7 +161,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		// EIP2929FBlock: big.NewInt(0),
 		// EIP2930FBlock: big.NewInt(0),
 		//
-		// ECIP1099FBlock: big.NewInt(0), // Etchash (DAG size limit)
+		// ECIP1099FBlock: big.NewInt(0), // Xephash (DAG size limit)
 		//
 		// // London (partially), aka Mystique
 		// EIP3529FBlock: big.NewInt(0),
@@ -222,7 +222,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		// EIP2929FBlock: big.NewInt(0),
 		// EIP2930FBlock: big.NewInt(0),
 		//
-		// ECIP1099FBlock: big.NewInt(0), // Etchash (DAG size limit)
+		// ECIP1099FBlock: big.NewInt(0), // Xephash (DAG size limit)
 		//
 		// // London (partially), aka Mystique
 		// EIP3529FBlock: big.NewInt(0),
@@ -291,7 +291,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		// EIP2929FBlock: big.NewInt(0),
 		// EIP2930FBlock: big.NewInt(0),
 		//
-		// ECIP1099FBlock: big.NewInt(0), // Etchash (DAG size limit)
+		// ECIP1099FBlock: big.NewInt(0), // Xephash (DAG size limit)
 		//
 		// // London (partially), aka Mystique
 		// EIP3529FBlock: big.NewInt(0),
@@ -352,7 +352,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		EIP2929FBlock: big.NewInt(0),
 		EIP2930FBlock: big.NewInt(0),
 
-		// ECIP1099FBlock: big.NewInt(0), // Etchash (DAG size limit)
+		// ECIP1099FBlock: big.NewInt(0), // Xephash (DAG size limit)
 		//
 		// // London (partially), aka Mystique
 		// EIP3529FBlock: big.NewInt(0),
@@ -413,7 +413,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		EIP2929FBlock: big.NewInt(0),
 		EIP2930FBlock: big.NewInt(0),
 
-		ECIP1099FBlock: big.NewInt(0), // Etchash (DAG size limit)
+		ECIP1099FBlock: big.NewInt(0), // Xephash (DAG size limit)
 
 		// London (partially), aka Mystique
 		EIP3529FBlock: big.NewInt(0),
