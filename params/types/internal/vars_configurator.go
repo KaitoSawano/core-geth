@@ -91,10 +91,10 @@ func (_ GlobalVarsConfigurator) SetBaseFeeChangeDenominator(n uint64) error {
 	return nil
 }
 
-func (_ GlobalVarsConfigurator) GetEthashMinimumDifficulty() *big.Int {
+func (_ GlobalVarsConfigurator) GetXephashMinimumDifficulty() *big.Int {
 	return vars.MinimumDifficulty
 }
-func (_ GlobalVarsConfigurator) SetEthashMinimumDifficulty(i *big.Int) error {
+func (_ GlobalVarsConfigurator) SetXephashMinimumDifficulty(i *big.Int) error {
 	if i == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
@@ -102,11 +102,11 @@ func (_ GlobalVarsConfigurator) SetEthashMinimumDifficulty(i *big.Int) error {
 	return nil
 }
 
-func (_ GlobalVarsConfigurator) GetEthashDifficultyBoundDivisor() *big.Int {
+func (_ GlobalVarsConfigurator) GetXephashDifficultyBoundDivisor() *big.Int {
 	return vars.DifficultyBoundDivisor
 }
 
-func (_ GlobalVarsConfigurator) SetEthashDifficultyBoundDivisor(i *big.Int) error {
+func (_ GlobalVarsConfigurator) SetXephashDifficultyBoundDivisor(i *big.Int) error {
 	if i == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
@@ -114,11 +114,11 @@ func (_ GlobalVarsConfigurator) SetEthashDifficultyBoundDivisor(i *big.Int) erro
 	return nil
 }
 
-func (_ GlobalVarsConfigurator) GetEthashDurationLimit() *big.Int {
+func (_ GlobalVarsConfigurator) GetXephashDurationLimit() *big.Int {
 	return vars.DurationLimit
 }
 
-func (_ GlobalVarsConfigurator) SetEthashDurationLimit(i *big.Int) error {
+func (_ GlobalVarsConfigurator) SetXephashDurationLimit(i *big.Int) error {
 	if i == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}

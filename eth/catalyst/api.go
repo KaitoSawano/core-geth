@@ -146,7 +146,7 @@ func NewConsensusAPI(eth *eth.Ethereum) *ConsensusAPI {
 
 // newConsensusAPIWithoutHeartbeat creates a new consensus api for the SimulatedBeacon Node.
 func newConsensusAPIWithoutHeartbeat(eth *eth.Ethereum) *ConsensusAPI {
-	if eth.BlockChain().Config().GetEthashTerminalTotalDifficulty() == nil {
+	if eth.BlockChain().Config().GetXephashTerminalTotalDifficulty() == nil {
 		log.Warn("Engine API started but chain not configured for merge yet")
 	}
 	api := &ConsensusAPI{
@@ -317,7 +317,7 @@ func (api *ConsensusAPI) forkchoiceUpdated(update engine.ForkchoiceStateV1, payl
 		var (
 			td  = api.eth.BlockChain().GetTd(update.HeadBlockHash, block.NumberU64())
 			ptd = api.eth.BlockChain().GetTd(block.ParentHash(), block.NumberU64()-1)
-			ttd = api.eth.BlockChain().Config().GetEthashTerminalTotalDifficulty()
+			ttd = api.eth.BlockChain().Config().GetXephashTerminalTotalDifficulty()
 		)
 		if td == nil || (block.NumberU64() > 0 && ptd == nil) {
 			log.Error("TDs unavailable for TTD check", "number", block.NumberU64(), "hash", update.HeadBlockHash, "td", td, "parent", block.ParentHash(), "ptd", ptd)
@@ -443,7 +443,7 @@ func (api *ConsensusAPI) ExchangeTransitionConfigurationV1(config engine.Transit
 	api.lastTransitionUpdate = time.Now()
 	api.lastTransitionLock.Unlock()
 
-	ttd := api.eth.BlockChain().Config().GetEthashTerminalTotalDifficulty()
+	ttd := api.eth.BlockChain().Config().GetXephashTerminalTotalDifficulty()
 	if ttd == nil || ttd.Cmp(config.TerminalTotalDifficulty.ToInt()) != 0 {
 		log.Warn("Invalid TTD configured", "geth", ttd, "beacon", config.TerminalTotalDifficulty)
 		return nil, fmt.Errorf("invalid ttd: execution %v consensus %v", ttd, config.TerminalTotalDifficulty)
@@ -618,7 +618,7 @@ func (api *ConsensusAPI) newPayload(params engine.ExecutableData, versionedHashe
 	// triggering too early
 	var (
 		ptd  = api.eth.BlockChain().GetTd(parent.Hash(), parent.NumberU64())
-		ttd  = api.eth.BlockChain().Config().GetEthashTerminalTotalDifficulty()
+		ttd  = api.eth.BlockChain().Config().GetXephashTerminalTotalDifficulty()
 		gptd = api.eth.BlockChain().GetTd(parent.ParentHash(), parent.NumberU64()-1)
 	)
 	if ptd.Cmp(ttd) < 0 {
@@ -796,7 +796,7 @@ func (api *ConsensusAPI) heartbeat() {
 	time.Sleep(beaconUpdateStartupTimeout)
 
 	// If the network is not yet merged/merging, don't bother continuing.
-	if api.eth.BlockChain().Config().GetEthashTerminalTotalDifficulty() == nil {
+	if api.eth.BlockChain().Config().GetXephashTerminalTotalDifficulty() == nil {
 		return
 	}
 
@@ -820,7 +820,7 @@ func (api *ConsensusAPI) heartbeat() {
 
 		// If there have been no updates for the past while, warn the user
 		// that the beacon client is probably offline
-		if api.eth.BlockChain().Config().GetEthashTerminalTotalDifficultyPassed() || api.eth.Merger().TDDReached() {
+		if api.eth.BlockChain().Config().GetXephashTerminalTotalDifficultyPassed() || api.eth.Merger().TDDReached() {
 			if time.Since(lastForkchoiceUpdate) <= beaconUpdateConsensusTimeout || time.Since(lastNewPayloadUpdate) <= beaconUpdateConsensusTimeout {
 				offlineLogged = time.Time{}
 				continue

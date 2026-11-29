@@ -255,7 +255,7 @@ func TestOpenRPCMetaSchemaSpec(t *testing.T) {
 	stack.config = &DefaultConfig
 	stack.config.HTTPHost = DefaultHTTPHost
 	// enable all available APIs
-	stack.config.HTTPModules = []string{"admin", "debug", "eth", "ethash", "miner", "net", "personal", "rpc", "trace", "txpool", "web3"}
+	stack.config.HTTPModules = []string{"admin", "debug", "eth", "xephash", "miner", "net", "personal", "rpc", "trace", "txpool", "web3"}
 	stack.config.DataDir = datadir
 
 	if err := stack.Start(); err != nil {

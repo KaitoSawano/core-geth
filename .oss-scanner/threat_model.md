@@ -51,7 +51,7 @@ Cost proportional to the input, and per-peer state freed on disconnect, are expe
 
 These have no upstream project reviewing them:
 
-- `consensus/ethash`: xephash, difficulty calculation, block rewards.
+- `consensus/xephash`: xephash, difficulty calculation, block rewards.
 - `params/` and `params/types/`: the chain configurations for ETC and Mordor. A wrong activation block, or a rule enabled on the wrong chain, is a consensus bug.
 - Mining (`miner/`) and proof-of-work block propagation (`eth/fetcher`, `eth/handler*.go`), which upstream removed after moving to proof of stake.
 

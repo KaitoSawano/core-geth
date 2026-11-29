@@ -32,7 +32,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/common/math"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -198,7 +198,7 @@ var (
 )
 
 var genesis = &genesisT.Genesis{
-	Config:    params.AllEthashProtocolChanges,
+	Config:    params.AllXephashProtocolChanges,
 	Alloc:     genesisT.GenesisAlloc{testAddr: {Balance: testBalance}},
 	ExtraData: []byte("test genesis"),
 	Timestamp: 9000,
@@ -232,7 +232,7 @@ func newTestBackend(t *testing.T) (*node.Node, []*types.Block) {
 	}
 	// Create Ethereum Service
 	config := &ethconfig.Config{Genesis: genesis}
-	config.Ethash.PowMode = ethash.ModeFake
+	config.Xephash.PowMode = xephash.ModeFake
 	ethservice, err := eth.New(n, config)
 	if err != nil {
 		t.Fatalf("can't create new ethereum service: %v", err)
@@ -272,7 +272,7 @@ func generateTestChain() []*types.Block {
 			g.AddTx(testTx2)
 		}
 	}
-	_, blocks, _ := core.GenerateChainWithGenesis(genesis, ethash.NewFaker(), 2, generate)
+	_, blocks, _ := core.GenerateChainWithGenesis(genesis, xephash.NewFaker(), 2, generate)
 	mem := rawdb.NewMemoryDatabase()
 	genesisBlock := core.MustCommitGenesis(mem, triedb.NewDatabase(mem, nil), genesis)
 	return append([]*types.Block{genesisBlock}, blocks...)
@@ -487,7 +487,7 @@ func testChainID(t *testing.T, client *rpc.Client) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if id == nil || id.Cmp(params.AllEthashProtocolChanges.ChainID) != 0 {
+	if id == nil || id.Cmp(params.AllXephashProtocolChanges.ChainID) != 0 {
 		t.Fatalf("ChainID returned wrong number: %+v", id)
 	}
 }
@@ -912,7 +912,7 @@ func subscriptionTestSetup(t *testing.T) (genesisBlock *genesisT.Genesis, backen
 
 	// Create Ethereum Service
 	config := &eth.Config{Genesis: genesis}
-	config.Ethash.PowMode = ethash.ModeFake
+	config.Xephash.PowMode = xephash.ModeFake
 
 	return genesis, backend
 }
@@ -924,7 +924,7 @@ func TestEthSubscribeNewSideHeads(t *testing.T) {
 	chainConfig := genesis.Config
 
 	gblock := core.GenesisToBlock(genesis, db)
-	engine := ethash.NewFaker()
+	engine := xephash.NewFaker()
 	originalBlocks, _ := core.GenerateChain(chainConfig, gblock, engine, db, 10, func(i int, gen *core.BlockGen) {
 		gen.OffsetTime(5)
 		gen.SetExtra([]byte("test"))
@@ -933,7 +933,7 @@ func TestEthSubscribeNewSideHeads(t *testing.T) {
 
 	// Create Ethereum Service
 	config := &eth.Config{Genesis: genesis}
-	config.Ethash.PowMode = ethash.ModeFake
+	config.Xephash.PowMode = xephash.ModeFake
 	ethservice, err := eth.New(backend, config)
 	if err != nil {
 		t.Fatalf("can't create new ethereum service: %v", err)
@@ -1062,7 +1062,7 @@ func mustNewTestBackend() (*node.Node, []*types.Block) {
 	}
 	// Create Ethereum Service
 	config := &eth.Config{Genesis: genesis}
-	config.Ethash.PowMode = ethash.ModeFake
+	config.Xephash.PowMode = xephash.ModeFake
 	ethservice, err := eth.New(n, config)
 	if err != nil {
 		panic(fmt.Sprintf("can't create new ethereum service: %v", err))
@@ -1280,10 +1280,10 @@ var allRPCMethods = []string{
 	"eth_syncing",
 	"eth_uninstallFilter",
 	"eth_unsubscribe",
-	"ethash_getHashrate",
-	"ethash_getWork",
-	"ethash_submitHashrate",
-	"ethash_submitWork",
+	"xephash_getHashrate",
+	"xephash_getWork",
+	"xephash_submitHashrate",
+	"xephash_submitWork",
 	"miner_setEtherbase",
 	"miner_setExtra",
 	"miner_setGasLimit",

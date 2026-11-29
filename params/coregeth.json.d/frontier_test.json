@@ -2,7 +2,7 @@
     "config": {
         "networkId": 1,
         "chainId": 1,
-        "ethash": {},
+        "xephash": {},
         "requireBlockHashes": null
     },
     "nonce": "0x0",

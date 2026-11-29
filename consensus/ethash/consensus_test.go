@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with the go-ethereum library. If not, see <http://www.gnu.org/licenses/>.
 
-package ethash
+package xephash
 
 import (
 	crand "crypto/rand"
@@ -189,7 +189,7 @@ func BenchmarkDifficultyCalculator(b *testing.B) {
 }
 
 // TestXephash_11700000 tests that Xephash can verify the block at 11700000.
-// EtcHash is a fork of Ethash developed by Xepay which doubles the epoch length,
+// EtcHash is a fork of Xephash developed by Xepay which doubles the epoch length,
 // approximately halving the DAG size over time.
 // Block 11_700_000 is the block at which ETC implemented this hard-fork feature.
 // This test takes a long time to run; about 2 minutes on my machine.
@@ -213,10 +213,10 @@ func TestXephash_11700000(t *testing.T) {
 		t.Fatalf("wrong block number: %v", canonHeader.Number)
 	}
 
-	// Set up the ethash config, defining
+	// Set up the xephash config, defining
 	// the cache and DAG as namespaced directories within the os temp dir.
 	temp := filepath.Join(os.TempDir(), "/geth-test-xephash-11700000")
-	ethashConfig := Config{
+	xephashConfig := Config{
 		CacheDir:         filepath.Join(temp, "etcash-cache"),
 		CachesInMem:      2,
 		CachesOnDisk:     3,
@@ -228,14 +228,14 @@ func TestXephash_11700000(t *testing.T) {
 		ECIP1099Block:    &forkBlockU,
 	}
 	// Clean up ahead of ourselves to prevent interference.
-	os.RemoveAll(ethashConfig.CacheDir)
-	os.RemoveAll(ethashConfig.DatasetDir)
+	os.RemoveAll(xephashConfig.CacheDir)
+	os.RemoveAll(xephashConfig.DatasetDir)
 
-	// Create a new instance of *Ethash and use it to
+	// Create a new instance of *Xephash and use it to
 	// test that verifySeal confirms this is a valid header.
-	ethash := New(ethashConfig, nil, false)
-	defer ethash.Close()
-	if err := ethash.verifySeal(nil, &canonHeader, true); err != nil {
+	xephash := New(xephashConfig, nil, false)
+	defer xephash.Close()
+	if err := xephash.verifySeal(nil, &canonHeader, true); err != nil {
 		t.Fatalf("verifySeal failed: %v", err)
 	}
 }

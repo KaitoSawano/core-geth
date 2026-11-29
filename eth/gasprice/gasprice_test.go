@@ -23,7 +23,7 @@ import (
 	"testing"
 
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -140,19 +140,19 @@ func newTestBackend(t *testing.T, londonBlock *big.Int, pending bool) *testBacke
 		config.SetEIP3541Transition(&londonN)
 		config.SetEIP3529Transition(&londonN)
 		config.SetEIP3198Transition(&londonN)
-		config.SetEthashEIP4345Transition(&londonN) // ArrowGlacier
-		config.SetEthashEIP5133Transition(&londonN) // GrayGlacier
-		config.SetEthashTerminalTotalDifficulty(big.NewInt(0))
+		config.SetXephashEIP4345Transition(&londonN) // ArrowGlacier
+		config.SetXephashEIP5133Transition(&londonN) // GrayGlacier
+		config.SetXephashTerminalTotalDifficulty(big.NewInt(0))
 	} else {
 		config.SetEIP1559Transition(nil)
 		config.SetEIP3541Transition(nil)
 		config.SetEIP3529Transition(nil)
 		config.SetEIP3198Transition(nil)
-		config.SetEthashEIP4345Transition(nil) // ArrowGlacier
-		config.SetEthashEIP5133Transition(nil) // GrayGlacier
+		config.SetXephashEIP4345Transition(nil) // ArrowGlacier
+		config.SetXephashEIP5133Transition(nil) // GrayGlacier
 	}
 
-	engine := ethash.NewFaker()
+	engine := xephash.NewFaker()
 
 	// Generate testing blocks
 	_, blocks, _ := core.GenerateChainWithGenesis(gspec, engine, testHead+1, func(i int, b *core.BlockGen) {

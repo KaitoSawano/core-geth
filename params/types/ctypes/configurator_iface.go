@@ -78,7 +78,7 @@ type ProtocolSpecifier interface {
 	// Be careful with EIP2.
 	// It is a messy EIP, specifying diverse changes, like difficulty, intrinsic gas costs for contract creation,
 	// txpool management, and contract OoG handling.
-	// It is both Ethash-specific and _not_.
+	// It is both Xephash-specific and _not_.
 	GetEIP2Transition() *uint64
 	SetEIP2Transition(n *uint64) error
 
@@ -299,66 +299,66 @@ type ConsensusEnginator interface {
 	GetIsDevMode() bool
 	SetDevMode(devMode bool) error
 
-	EthashConfigurator
+	XephashConfigurator
 	CliqueConfigurator
 	Lyra2Configurator
 }
 
-type EthashConfigurator interface {
-	GetEthashMinimumDifficulty() *big.Int
-	SetEthashMinimumDifficulty(i *big.Int) error
-	GetEthashDifficultyBoundDivisor() *big.Int
-	SetEthashDifficultyBoundDivisor(i *big.Int) error
-	GetEthashDurationLimit() *big.Int
-	SetEthashDurationLimit(i *big.Int) error
-	GetEthashHomesteadTransition() *uint64
-	SetEthashHomesteadTransition(n *uint64) error
+type XephashConfigurator interface {
+	GetXephashMinimumDifficulty() *big.Int
+	SetXephashMinimumDifficulty(i *big.Int) error
+	GetXephashDifficultyBoundDivisor() *big.Int
+	SetXephashDifficultyBoundDivisor(i *big.Int) error
+	GetXephashDurationLimit() *big.Int
+	SetXephashDurationLimit(i *big.Int) error
+	GetXephashHomesteadTransition() *uint64
+	SetXephashHomesteadTransition(n *uint64) error
 
-	// GetEthashEIP779Transition should return the block if the node wants the fork.
+	// GetXephashEIP779Transition should return the block if the node wants the fork.
 	// Otherwise, nil should be returned.
-	GetEthashEIP779Transition() *uint64 // DAO
+	GetXephashEIP779Transition() *uint64 // DAO
 
-	// SetEthashEIP779Transition should turn DAO support on (nonnil) or off (nil).
-	SetEthashEIP779Transition(n *uint64) error
-	GetEthashEIP649Transition() *uint64
-	SetEthashEIP649Transition(n *uint64) error
-	GetEthashEIP1234Transition() *uint64
-	SetEthashEIP1234Transition(n *uint64) error
-	GetEthashEIP2384Transition() *uint64
-	SetEthashEIP2384Transition(n *uint64) error
-	GetEthashEIP3554Transition() *uint64
-	SetEthashEIP3554Transition(n *uint64) error
-	GetEthashEIP4345Transition() *uint64
-	SetEthashEIP4345Transition(n *uint64) error
-	GetEthashECIP1010PauseTransition() *uint64
-	SetEthashECIP1010PauseTransition(n *uint64) error
-	GetEthashECIP1010ContinueTransition() *uint64
-	SetEthashECIP1010ContinueTransition(n *uint64) error
-	GetEthashECIP1017Transition() *uint64
-	SetEthashECIP1017Transition(n *uint64) error
-	GetEthashECIP1017EraRounds() *uint64
-	SetEthashECIP1017EraRounds(n *uint64) error
-	GetEthashEIP100BTransition() *uint64
-	SetEthashEIP100BTransition(n *uint64) error
-	GetEthashECIP1041Transition() *uint64
-	SetEthashECIP1041Transition(n *uint64) error
-	GetEthashECIP1099Transition() *uint64
-	SetEthashECIP1099Transition(n *uint64) error
-	GetEthashEIP5133Transition() *uint64 // Gray Glacier difficulty bomb delay
-	SetEthashEIP5133Transition(n *uint64) error
+	// SetXephashEIP779Transition should turn DAO support on (nonnil) or off (nil).
+	SetXephashEIP779Transition(n *uint64) error
+	GetXephashEIP649Transition() *uint64
+	SetXephashEIP649Transition(n *uint64) error
+	GetXephashEIP1234Transition() *uint64
+	SetXephashEIP1234Transition(n *uint64) error
+	GetXephashEIP2384Transition() *uint64
+	SetXephashEIP2384Transition(n *uint64) error
+	GetXephashEIP3554Transition() *uint64
+	SetXephashEIP3554Transition(n *uint64) error
+	GetXephashEIP4345Transition() *uint64
+	SetXephashEIP4345Transition(n *uint64) error
+	GetXephashECIP1010PauseTransition() *uint64
+	SetXephashECIP1010PauseTransition(n *uint64) error
+	GetXephashECIP1010ContinueTransition() *uint64
+	SetXephashECIP1010ContinueTransition(n *uint64) error
+	GetXephashECIP1017Transition() *uint64
+	SetXephashECIP1017Transition(n *uint64) error
+	GetXephashECIP1017EraRounds() *uint64
+	SetXephashECIP1017EraRounds(n *uint64) error
+	GetXephashEIP100BTransition() *uint64
+	SetXephashEIP100BTransition(n *uint64) error
+	GetXephashECIP1041Transition() *uint64
+	SetXephashECIP1041Transition(n *uint64) error
+	GetXephashECIP1099Transition() *uint64
+	SetXephashECIP1099Transition(n *uint64) error
+	GetXephashEIP5133Transition() *uint64 // Gray Glacier difficulty bomb delay
+	SetXephashEIP5133Transition(n *uint64) error
 
-	GetEthashTerminalTotalDifficulty() *big.Int
-	SetEthashTerminalTotalDifficulty(n *big.Int) error
+	GetXephashTerminalTotalDifficulty() *big.Int
+	SetXephashTerminalTotalDifficulty(n *big.Int) error
 
-	GetEthashTerminalTotalDifficultyPassed() bool
-	SetEthashTerminalTotalDifficultyPassed(t bool) error
+	GetXephashTerminalTotalDifficultyPassed() bool
+	SetXephashTerminalTotalDifficultyPassed(t bool) error
 
 	IsTerminalPoWBlock(parentTotalDiff *big.Int, totalDiff *big.Int) bool
 
-	GetEthashDifficultyBombDelaySchedule() Uint64Uint256MapEncodesHex
-	SetEthashDifficultyBombDelaySchedule(m Uint64Uint256MapEncodesHex) error
-	GetEthashBlockRewardSchedule() Uint64Uint256MapEncodesHex
-	SetEthashBlockRewardSchedule(m Uint64Uint256MapEncodesHex) error
+	GetXephashDifficultyBombDelaySchedule() Uint64Uint256MapEncodesHex
+	SetXephashDifficultyBombDelaySchedule(m Uint64Uint256MapEncodesHex) error
+	GetXephashBlockRewardSchedule() Uint64Uint256MapEncodesHex
+	SetXephashBlockRewardSchedule(m Uint64Uint256MapEncodesHex) error
 }
 
 type CliqueConfigurator interface {

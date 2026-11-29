@@ -50,7 +50,7 @@ var (
 func VerifyDAOHeaderExtraData(config ctypes.ChainConfigurator, header *types.Header) error {
 	// If the config wants the DAO fork, it should validate the extra data.
 	// Otherwise, like any other block or any other config, it should not care.
-	daoForkBlock := config.GetEthashEIP779Transition()
+	daoForkBlock := config.GetXephashEIP779Transition()
 	if daoForkBlock == nil {
 		return nil
 	}
@@ -68,7 +68,7 @@ func VerifyDAOHeaderExtraData(config ctypes.ChainConfigurator, header *types.Hea
 	// Leaving the "old" code in as dead commented code for reference.
 	//
 	// // Short circuit validation if the node doesn't care about the DAO fork
-	// daoForkBlock := config.GetEthashEIP779Transition()
+	// daoForkBlock := config.GetXephashEIP779Transition()
 	// // Second clause catches test configs with nil fork blocks (maybe set dynamically or
 	// // testing agnostic of chain config).
 	// if daoForkBlock == nil && !generic.AsGenericCC(config).DAOSupport() {

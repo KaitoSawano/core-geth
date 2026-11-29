@@ -5,7 +5,7 @@
         "eip2FBlock": 0,
         "eip7FBlock": 0,
         "eip150Block": 0,
-        "ethash": {},
+        "xephash": {},
         "requireBlockHashes": null
     },
     "nonce": "0x0",

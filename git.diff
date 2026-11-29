@@ -462,7 +462,7 @@ index 8bbd4993d,f7a7ac514..000000000
 + ### Full node on the Ropsten test network
 + 
 + In addition to Görli and Rinkeby, Geth also supports the ancient Ropsten testnet. The
-+ Ropsten test network is based on the Ethash proof-of-work consensus algorithm. As such,
++ Ropsten test network is based on the Xephash proof-of-work consensus algorithm. As such,
 + it has certain extra overhead and is more susceptible to reorganization attacks due to the
 + network's low difficulty/security.
 + 
@@ -796,9 +796,9 @@ index b2c5e2b2d,c70127af8..000000000
 ++=======
 + 		utils.OverrideArrowGlacierFlag,
 ++>>>>>>> foundation/release/1.10.12
-  		utils.EthashCacheDirFlag,
-  		utils.EthashCachesInMemoryFlag,
-  		utils.EthashCachesOnDiskFlag,
+  		utils.XephashCacheDirFlag,
+  		utils.XephashCachesInMemoryFlag,
+  		utils.XephashCachesOnDiskFlag,
 @@@ -138,14 -139,10 +146,15 @@@
   		utils.MainnetFlag,
   		utils.DeveloperFlag,
@@ -1057,13 +1057,13 @@ index f5317713f,52554fbe5..000000000
   	case ctx.GlobalBool(DeveloperFlag.Name):
   		Fatalf("Developer chains are ephemeral")
   	}
-diff --cc consensus/ethash/consensus.go
+diff --cc consensus/xephash/consensus.go
 index e0f90dbf2,7fa427f68..000000000
---- a/consensus/ethash/consensus.go
-+++ b/consensus/ethash/consensus.go
+--- a/consensus/xephash/consensus.go
++++ b/consensus/xephash/consensus.go
 @@@ -42,8 -39,39 +42,44 @@@ import 
   
-  // Ethash proof-of-work protocol constants.
+  // Xephash proof-of-work protocol constants.
   var (
 ++<<<<<<< HEAD
  +	maxUncles              = 2                // Maximum number of uncles allowed in a single block
@@ -1158,12 +1158,12 @@ index e0f90dbf2,7fa427f68..000000000
  -	return func(time uint64, parent *types.Header) *big.Int {
  -		// https://github.com/ethereum/EIPs/issues/100.
  +	// ADJUSTMENT algorithms
- +	if config.IsEnabled(config.GetEthashEIP100BTransition, next) {
+ +	if config.IsEnabled(config.GetXephashEIP100BTransition, next) {
  +		// https://github.com/ethereum/EIPs/issues/100
   		// algorithm:
   		// diff = (parent_diff +
   		//         (parent_diff / 2048 * max((2 if len(parent.uncles) else 1) - ((timestamp - parent.timestamp) // 9), -99))
-@@@ -602,3 -633,37 +656,40 @@@ func (ethash *Ethash) SealHash(header *
+@@@ -602,3 -633,37 +656,40 @@@ func (xephash *Xephash) SealHash(header *
   	hasher.Sum(hash[:0])
   	return hash
   }
@@ -1204,13 +1204,13 @@ index e0f90dbf2,7fa427f68..000000000
 + 	state.AddBalance(header.Coinbase, reward)
 + }
 ++>>>>>>> foundation/release/1.10.12
-diff --cc consensus/ethash/ethash.go
+diff --cc consensus/xephash/xephash.go
 index 29c867d54,4e33d99c8..000000000
---- a/consensus/ethash/ethash.go
-+++ b/consensus/ethash/ethash.go
+--- a/consensus/xephash/xephash.go
++++ b/consensus/xephash/xephash.go
 @@@ -459,8 -361,8 +462,13 @@@ func (d *dataset) generate(dir string, 
   		if err != nil {
-  			logger.Error("Failed to generate mapped ethash dataset", "err", err)
+  			logger.Error("Failed to generate mapped xephash dataset", "err", err)
   
 ++<<<<<<< HEAD
  +			d.dataset = make([]uint32, dsize/2)
@@ -1250,7 +1250,7 @@ index 8a0775cde,23cd9023d..000000000
  +		LondonBlock:         original.LondonBlock,
  +		EWASMBlock:          original.EWASMBlock,
  +		CatalystBlock:       original.CatalystBlock,
- +		Ethash:              original.Ethash,
+ +		Xephash:              original.Xephash,
  +		Clique:              original.Clique,
 ++=======
 + func copyConfig(original *params.ChainConfig) *params.ChainConfig {
@@ -1271,7 +1271,7 @@ index 8a0775cde,23cd9023d..000000000
 + 		BerlinBlock:             original.BerlinBlock,
 + 		LondonBlock:             original.LondonBlock,
 + 		TerminalTotalDifficulty: original.TerminalTotalDifficulty,
-+ 		Ethash:                  original.Ethash,
++ 		Xephash:                  original.Xephash,
 + 		Clique:                  original.Clique,
 ++>>>>>>> foundation/release/1.10.12
   	}
@@ -1648,11 +1648,11 @@ index 1507ee7d4,37cc96fe6..000000000
 ++<<<<<<< HEAD
  +func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *genesisT.Genesis, overrideMystique *big.Int) (ctypes.ChainConfigurator, common.Hash, error) {
  +	if genesis != nil && confp.IsEmpty(genesis.Config) {
- +		return params.AllEthashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
+ +		return params.AllXephashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
 ++=======
 + func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *Genesis, overrideArrowGlacier *big.Int) (*params.ChainConfig, common.Hash, error) {
 + 	if genesis != nil && genesis.Config == nil {
-+ 		return params.AllEthashProtocolChanges, common.Hash{}, errGenesisNoConfig
++ 		return params.AllXephashProtocolChanges, common.Hash{}, errGenesisNoConfig
 ++>>>>>>> foundation/release/1.10.12
   	}
   	// Just commit the new block if there is no stored genesis block.
@@ -1678,7 +1678,7 @@ index 1507ee7d4,37cc96fe6..000000000
  +		if err := newcfg.SetEIP3541Transition(&n); err != nil {
  +			return newcfg, stored, err
  +		}
- +		if err := newcfg.SetEthashEIP3554Transition(&n); err != nil {
+ +		if err := newcfg.SetXephashEIP3554Transition(&n); err != nil {
  +			return newcfg, stored, err
  +		}
 ++=======
@@ -1839,7 +1839,7 @@ index 98b8d4628,f3d6b23e5..000000000
   
  -	"github.com/davecgh/go-spew/spew"
   	"github.com/ethereum/go-ethereum/common"
- -	"github.com/ethereum/go-ethereum/consensus/ethash"
+ -	"github.com/ethereum/go-ethereum/consensus/xephash"
   	"github.com/ethereum/go-ethereum/core/rawdb"
  -	"github.com/ethereum/go-ethereum/core/vm"
  -	"github.com/ethereum/go-ethereum/ethdb"
@@ -1931,7 +1931,7 @@ index 98b8d4628,f3d6b23e5..000000000
  +  "byzantiumBlock": 8772000,
  +  "constantinopleBlock": 9573000,
  +  "petersburgBlock": 9573000,
- +  "ethash": {},
+ +  "xephash": {},
  +  "trustedCheckpoint": null,
  +  "trustedCheckpointOracle": null,
  +  "networkId": 1,
@@ -1981,7 +1981,7 @@ index 98b8d4628,f3d6b23e5..000000000
  +    "ecip1017FBlock": 5000000,
  +    "ecip1017EraRounds": 5000000,
  +    "disposalBlock": 5900000,
- +    "ethash": {},
+ +    "xephash": {},
  +    "trustedCheckpoint": null,
  +    "trustedCheckpointOracle": null,
  +    "requireBlockHashes": {
@@ -2531,7 +2531,7 @@ index edc01d271,110420863..000000000
  +		BerlinBlock:         big.NewInt(0),
  +		LondonBlock:         big.NewInt(0),
  +		CatalystBlock:       big.NewInt(0),
- +		Ethash:              new(ctypes.EthashConfig),
+ +		Xephash:              new(ctypes.XephashConfig),
 ++=======
 + 	config := &params.ChainConfig{
 + 		ChainID:                 big.NewInt(1337),
@@ -2547,7 +2547,7 @@ index edc01d271,110420863..000000000
 + 		BerlinBlock:             big.NewInt(0),
 + 		LondonBlock:             big.NewInt(0),
 + 		TerminalTotalDifficulty: big.NewInt(0),
-+ 		Ethash:                  new(params.EthashConfig),
++ 		Xephash:                  new(params.XephashConfig),
 ++>>>>>>> foundation/release/1.10.12
   	}
  -	genesis := &core.Genesis{
@@ -2761,7 +2761,7 @@ index 42bfbdacb,2d394200a..000000000
  +	} else {
  +		gspec.Config.SetEIP1559Transition(nil)
  +	}
- +	engine := ethash.NewFaker()
+ +	engine := xephash.NewFaker()
  +	db := rawdb.NewMemoryDatabase()
  +	genesis := core.MustCommitGenesis(db, gspec)
  +
@@ -2775,7 +2775,7 @@ index 42bfbdacb,2d394200a..000000000
 + 	)
 + 	config.LondonBlock = londonBlock
 + 	config.ArrowGlacierBlock = londonBlock
-+ 	engine := ethash.NewFaker()
++ 	engine := xephash.NewFaker()
 + 	db := rawdb.NewMemoryDatabase()
 + 	genesis, err := gspec.Commit(db)
 + 	if err != nil {
@@ -3036,9 +3036,9 @@ index bac68f324,0e78f34b6..000000000
   
   func TestIsPrecompile(t *testing.T) {
 ++<<<<<<< HEAD
- +	chaincfg := &goethereum.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), EWASMBlock: nil, CatalystBlock: nil, Ethash: new(ctypes.EthashConfig), Clique: nil}
+ +	chaincfg := &goethereum.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), EWASMBlock: nil, CatalystBlock: nil, Xephash: new(ctypes.XephashConfig), Clique: nil}
 ++=======
-+ 	chaincfg := &params.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), TerminalTotalDifficulty: nil, Ethash: new(params.EthashConfig), Clique: nil}
++ 	chaincfg := &params.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), TerminalTotalDifficulty: nil, Xephash: new(params.XephashConfig), Clique: nil}
 ++>>>>>>> foundation/release/1.10.12
   	chaincfg.ByzantiumBlock = big.NewInt(100)
   	chaincfg.IstanbulBlock = big.NewInt(200)
@@ -3919,19 +3919,19 @@ index 1114143ec,7c6134b3f..000000000
 + 	"github.com/ethereum/go-ethereum/common"
 ++>>>>>>> foundation/release/1.10.12
   	"github.com/ethereum/go-ethereum/common/fdlimit"
-  	"github.com/ethereum/go-ethereum/consensus/ethash"
+  	"github.com/ethereum/go-ethereum/consensus/xephash"
   	"github.com/ethereum/go-ethereum/core"
 @@@ -59,7 -57,7 +63,11 @@@ func main() 
   		faucets[i], _ = crypto.GenerateKey()
   	}
-  	// Pre-generate the ethash mining DAG so we don't race
+  	// Pre-generate the xephash mining DAG so we don't race
 ++<<<<<<< HEAD
- +	ethash.MakeDataset(1, ethash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".ethash"))
+ +	xephash.MakeDataset(1, xephash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".xephash"))
 ++=======
-+ 	ethash.MakeDataset(1, ethconfig.Defaults.Ethash.DatasetDir)
++ 	xephash.MakeDataset(1, ethconfig.Defaults.Xephash.DatasetDir)
 ++>>>>>>> foundation/release/1.10.12
   
-  	// Create an Ethash network based off of the Ropsten config
+  	// Create an Xephash network based off of the Ropsten config
   	genesis := makeGenesis(faucets)
 @@@ -109,9 -106,19 +116,19 @@@
   
@@ -3954,10 +3954,10 @@ index 1114143ec,7c6134b3f..000000000
   		// Pick a random mining node
   		index := rand.Intn(len(faucets))
   		backend := nodes[index%len(nodes)]
-diff --cc miner/stress/ethash/main.go
+diff --cc miner/stress/xephash/main.go
 index f897a930e,bd9111ee3..000000000
---- a/miner/stress/ethash/main.go
-+++ b/miner/stress/ethash/main.go
+--- a/miner/stress/xephash/main.go
++++ b/miner/stress/xephash/main.go
 @@@ -23,10 -23,10 +23,14 @@@ import 
   	"math/big"
   	"math/rand"
@@ -3972,19 +3972,19 @@ index f897a930e,bd9111ee3..000000000
 + 	"github.com/ethereum/go-ethereum/common"
 ++>>>>>>> foundation/release/1.10.12
   	"github.com/ethereum/go-ethereum/common/fdlimit"
-  	"github.com/ethereum/go-ethereum/consensus/ethash"
+  	"github.com/ethereum/go-ethereum/consensus/xephash"
   	"github.com/ethereum/go-ethereum/core"
 @@@ -55,7 -53,7 +59,11 @@@ func main() 
   		faucets[i], _ = crypto.GenerateKey()
   	}
-  	// Pre-generate the ethash mining DAG so we don't race
+  	// Pre-generate the xephash mining DAG so we don't race
 ++<<<<<<< HEAD
- +	ethash.MakeDataset(1, ethash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".ethash"))
+ +	xephash.MakeDataset(1, xephash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".xephash"))
 ++=======
-+ 	ethash.MakeDataset(1, ethconfig.Defaults.Ethash.DatasetDir)
++ 	xephash.MakeDataset(1, ethconfig.Defaults.Xephash.DatasetDir)
 ++>>>>>>> foundation/release/1.10.12
   
-  	// Create an Ethash network based off of the Ropsten config
+  	// Create an Xephash network based off of the Ropsten config
   	genesis := makeGenesis(faucets)
 diff --cc params/alloc.go
 index 3b1d3c747,3d053904e..000000000
@@ -4057,7 +4057,7 @@ index 424c3dca1,f767c1c4b..000000000
  +		MuirGlacierBlock:          big.NewInt(9_200_000),
  +		BerlinBlock:               big.NewInt(12_244_000),
  +		LondonBlock:               big.NewInt(12_965_000),
- +		Ethash:                    new(ctypes.EthashConfig),
+ +		Xephash:                    new(ctypes.XephashConfig),
  +	}
  +
  +	// MainnetTrustedCheckpoint contains the light client trusted checkpoint for the main network.
@@ -4084,7 +4084,7 @@ index 424c3dca1,f767c1c4b..000000000
 + 		BerlinBlock:         big.NewInt(12_244_000),
 + 		LondonBlock:         big.NewInt(12_965_000),
 + 		ArrowGlacierBlock:   big.NewInt(13_773_000),
-+ 		Ethash:              new(EthashConfig),
++ 		Xephash:              new(XephashConfig),
 + 	}
 + 
 + 	// MainnetTrustedCheckpoint contains the light client trusted checkpoint for the main network.
@@ -4137,7 +4137,7 @@ index 424c3dca1,f767c1c4b..000000000
 + 		MuirGlacierBlock:    big.NewInt(0),
 + 		BerlinBlock:         big.NewInt(0),
 + 		LondonBlock:         big.NewInt(0),
-+ 		Ethash:              new(EthashConfig),
++ 		Xephash:              new(XephashConfig),
 + 	}
 + 
 + 	// SepoliaTrustedCheckpoint contains the light client trusted checkpoint for the Sepolia test network.
@@ -4282,7 +4282,7 @@ index 424c3dca1,f767c1c4b..000000000
   	// This configuration is intentionally not using keyed fields to force anyone
   	// adding flags to the config to also have to set these fields.
 ++<<<<<<< HEAD
- +	AllEthashProtocolChanges = &goethereum.ChainConfig{
+ +	AllXephashProtocolChanges = &goethereum.ChainConfig{
  +		ChainID:                   big.NewInt(1337),
  +		SupportedProtocolVersions: vars.SupportedProtocolVersions,
  +		HomesteadBlock:            big.NewInt(0),
@@ -4301,7 +4301,7 @@ index 424c3dca1,f767c1c4b..000000000
  +		LondonBlock:               big.NewInt(0),
  +		EWASMBlock:                nil,
  +		CatalystBlock:             nil,
- +		Ethash:                    new(ctypes.EthashConfig),
+ +		Xephash:                    new(ctypes.XephashConfig),
  +		Clique:                    nil,
  +		TrustedCheckpoint:         nil,
  +		TrustedCheckpointOracle:   nil,
@@ -4310,7 +4310,7 @@ index 424c3dca1,f767c1c4b..000000000
  +	/*
  +				https://github.com/ethereum/go-ethereum/blob/master/params/config.go#L242
  +
- +					AllEthashProtocolChanges = &ChainConfig{
+ +					AllXephashProtocolChanges = &ChainConfig{
  +					big.NewInt(1337),
  +					big.NewInt(0),
  +					nil,
@@ -4326,7 +4326,7 @@ index 424c3dca1,f767c1c4b..000000000
  +					nil,
  +					nil,
  +					nil,
- +					new(EthashConfig),
+ +					new(XephashConfig),
  +					nil
  +					}
  +
@@ -4362,12 +4362,12 @@ index 424c3dca1,f767c1c4b..000000000
  +					EWASMBlock  *big.Int `json:"ewasmBlock,omitempty"`  // EWASM switch block (nil = no fork, 0 = already activated)
  +
  +					// Various consensus engines
- +					Ethash *EthashConfig `json:"ethash,omitempty"`
+ +					Xephash *XephashConfig `json:"xephash,omitempty"`
  +					Clique *CliqueConfig `json:"clique,omitempty"`
  +				}
  +	*/
 ++=======
-+ 	AllEthashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(EthashConfig), nil}
++ 	AllXephashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(XephashConfig), nil}
 ++>>>>>>> foundation/release/1.10.12
   
   	// AllCliqueProtocolChanges contains every protocol change (EIPs) introduced
@@ -4394,7 +4394,7 @@ index 424c3dca1,f767c1c4b..000000000
  +		LondonBlock:               big.NewInt(0),
  +		EWASMBlock:                nil,
  +		CatalystBlock:             nil,
- +		Ethash:                    nil,
+ +		Xephash:                    nil,
  +		Clique: &ctypes.CliqueConfig{
  +			Period: 0,
  +			Epoch:  30000,
@@ -4422,14 +4422,14 @@ index 424c3dca1,f767c1c4b..000000000
  +		LondonBlock:               big.NewInt(0),
  +		EWASMBlock:                nil,
  +		CatalystBlock:             nil,
- +		Ethash:                    new(ctypes.EthashConfig),
+ +		Xephash:                    new(ctypes.XephashConfig),
  +		Clique:                    nil,
  +		TrustedCheckpoint:         nil,
  +		TrustedCheckpointOracle:   nil,
 ++=======
 + 	AllCliqueProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, &CliqueConfig{Period: 0, Epoch: 30000}}
 + 
-+ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(EthashConfig), nil}
++ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(XephashConfig), nil}
 + 	TestRules       = TestChainConfig.Rules(new(big.Int))
 + )
 + 
@@ -4515,16 +4515,16 @@ index 424c3dca1,f767c1c4b..000000000
 + 	TerminalTotalDifficulty *big.Int `json:"terminalTotalDifficulty,omitempty"`
 + 
 + 	// Various consensus engines
-+ 	Ethash *EthashConfig `json:"ethash,omitempty"`
++ 	Xephash *XephashConfig `json:"xephash,omitempty"`
 + 	Clique *CliqueConfig `json:"clique,omitempty"`
 + }
 + 
-+ // EthashConfig is the consensus engine configs for proof-of-work based sealing.
-+ type EthashConfig struct{}
++ // XephashConfig is the consensus engine configs for proof-of-work based sealing.
++ type XephashConfig struct{}
 + 
 + // String implements the stringer interface, returning the consensus engine details.
-+ func (c *EthashConfig) String() string {
-+ 	return "ethash"
++ func (c *XephashConfig) String() string {
++ 	return "xephash"
 + }
 + 
 + // CliqueConfig is the consensus engine configs for proof-of-authority based sealing.
@@ -4542,8 +4542,8 @@ index 424c3dca1,f767c1c4b..000000000
 + func (c *ChainConfig) String() string {
 + 	var engine interface{}
 + 	switch {
-+ 	case c.Ethash != nil:
-+ 		engine = c.Ethash
++ 	case c.Xephash != nil:
++ 		engine = c.Xephash
 + 	case c.Clique != nil:
 + 		engine = c.Clique
 + 	default:
@@ -4967,7 +4967,7 @@ index b34755d84,d6b5b3043..000000000
   	},
  -	"BerlinToLondonAt5": {
  +	"BerlinToLondonAt5": &goethereum.ChainConfig{
- +		Ethash:              new(ctypes.EthashConfig),
+ +		Xephash:              new(ctypes.XephashConfig),
   		ChainID:             big.NewInt(1),
   		HomesteadBlock:      big.NewInt(0),
   		EIP150Block:         big.NewInt(0),
@@ -4994,7 +4994,7 @@ index b34755d84,d6b5b3043..000000000
   	},
  +	"ETC_Magneto": &coregeth.CoreGethChainConfig{
  +		NetworkID:       1,
- +		Ethash:          new(ctypes.EthashConfig),
+ +		Xephash:          new(ctypes.XephashConfig),
  +		ChainID:         big.NewInt(61),
  +		EIP2FBlock:      big.NewInt(0),
  +		EIP7FBlock:      big.NewInt(0),
@@ -5524,7 +5524,7 @@ index a1f0534fe..dcb9faecd 100644
 -+
 ++ 
  + In addition to Görli and Rinkeby, Geth also supports the ancient Ropsten testnet. The
- + Ropsten test network is based on the Ethash proof-of-work consensus algorithm. As such,
+ + Ropsten test network is based on the Xephash proof-of-work consensus algorithm. As such,
  + it has certain extra overhead and is more susceptible to reorganization attacks due to the
  + network's low difficulty/security.
 -+
@@ -6183,9 +6183,9 @@ index a1f0534fe..dcb9faecd 100644
 +++=======
 ++ 		utils.OverrideArrowGlacierFlag,
 +++>>>>>>> foundation/release/1.10.12
-+  		utils.EthashCacheDirFlag,
-+  		utils.EthashCachesInMemoryFlag,
-+  		utils.EthashCachesOnDiskFlag,
++  		utils.XephashCacheDirFlag,
++  		utils.XephashCachesInMemoryFlag,
++  		utils.XephashCachesOnDiskFlag,
 +@@@ -138,14 -139,10 +146,15 @@@
 +  		utils.MainnetFlag,
 +  		utils.DeveloperFlag,
@@ -6474,15 +6474,15 @@ index a1f0534fe..dcb9faecd 100644
 +  	case ctx.GlobalBool(DeveloperFlag.Name):
 +  		Fatalf("Developer chains are ephemeral")
    	}
- diff --cc consensus/ethash/consensus.go
+ diff --cc consensus/xephash/consensus.go
 -index 884dd4c96,249c2f65e..000000000
 +index e0f90dbf2,7fa427f68..000000000
- --- a/consensus/ethash/consensus.go
- +++ b/consensus/ethash/consensus.go
+ --- a/consensus/xephash/consensus.go
+ +++ b/consensus/xephash/consensus.go
 -@@@ -303,13 -320,43 +311,41 @@@ func parent_diff_over_dbd(p *types.Head
 +@@@ -42,8 -39,39 +42,44 @@@ import 
 +  
-+  // Ethash proof-of-work protocol constants.
++  // Xephash proof-of-work protocol constants.
 +  var (
 +++<<<<<<< HEAD
 + +	maxUncles              = 2                // Maximum number of uncles allowed in a single block
@@ -6590,7 +6590,7 @@ index a1f0534fe..dcb9faecd 100644
 -  	big32 = big.NewInt(32)
 -  )
 -
-+@@@ -602,3 -633,37 +656,40 @@@ func (ethash *Ethash) SealHash(header *
++@@@ -602,3 -633,37 +656,40 @@@ func (xephash *Xephash) SealHash(header *
 +  	hasher.Sum(hash[:0])
 +  	return hash
 +  }
@@ -6599,7 +6599,7 @@ index a1f0534fe..dcb9faecd 100644
 - +// The total reward consists of the static block reward and rewards for
 - +// included uncles. The coinbase of each uncle block is also calculated.
 - +func GetRewards(config ctypes.ChainConfigurator, header *types.Header, uncles []*types.Header) (*big.Int, []*big.Int) {
-- +	if config.IsEnabled(config.GetEthashECIP1017Transition, header.Number) {
+- +	if config.IsEnabled(config.GetXephashECIP1017Transition, header.Number) {
 - +		return ecip1017BlockReward(config, header, uncles)
  ++=======
 ++ 
@@ -6642,13 +6642,13 @@ index a1f0534fe..dcb9faecd 100644
 ++ 	state.AddBalance(header.Coinbase, reward)
 ++ }
 +++>>>>>>> foundation/release/1.10.12
-+diff --cc consensus/ethash/ethash.go
++diff --cc consensus/xephash/xephash.go
 +index 29c867d54,4e33d99c8..000000000
-+--- a/consensus/ethash/ethash.go
-++++ b/consensus/ethash/ethash.go
++--- a/consensus/xephash/xephash.go
+++++ b/consensus/xephash/xephash.go
 +@@@ -459,8 -361,8 +462,13 @@@ func (d *dataset) generate(dir string, 
 +  		if err != nil {
-+  			logger.Error("Failed to generate mapped ethash dataset", "err", err)
++  			logger.Error("Failed to generate mapped xephash dataset", "err", err)
 +  
 +++<<<<<<< HEAD
 + +			d.dataset = make([]uint32, dsize/2)
@@ -6688,7 +6688,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		LondonBlock:         original.LondonBlock,
 + +		EWASMBlock:          original.EWASMBlock,
 + +		CatalystBlock:       original.CatalystBlock,
-+ +		Ethash:              original.Ethash,
++ +		Xephash:              original.Xephash,
 + +		Clique:              original.Clique,
 +++=======
 ++ func copyConfig(original *params.ChainConfig) *params.ChainConfig {
@@ -6709,12 +6709,12 @@ index a1f0534fe..dcb9faecd 100644
 ++ 		BerlinBlock:             original.BerlinBlock,
 ++ 		LondonBlock:             original.LondonBlock,
 ++ 		TerminalTotalDifficulty: original.TerminalTotalDifficulty,
-++ 		Ethash:                  original.Ethash,
+++ 		Xephash:                  original.Xephash,
 ++ 		Clique:                  original.Clique,
 +++>>>>>>> foundation/release/1.10.12
    	}
 - +
-- +	blockReward := ctypes.EthashBlockReward(config, header.Number)
+- +	blockReward := ctypes.XephashBlockReward(config, header.Number)
 - +
 -  	// Accumulate the rewards for the miner and any included uncles
 - +	uncleRewards := make([]*big.Int, len(uncles))
@@ -7047,7 +7047,7 @@ index a1f0534fe..dcb9faecd 100644
 - +		EIP160Block:         big.NewInt(3000000),
 - +		ECIP1010PauseBlock:  big.NewInt(3000000),
 - +		ECIP1010Length:      big.NewInt(2000000),
-- +		Ethash:              new(ctypes.EthashConfig),
+- +		Xephash:              new(ctypes.XephashConfig),
 + +// CurrentHeader retrieves the current head header of the canonical chain. The
 + +// header is retrieved from the HeaderChain's internal cache.
 + +func (bc *BlockChain) CurrentHeader() *types.Header {
@@ -7243,11 +7243,11 @@ index a1f0534fe..dcb9faecd 100644
 +++<<<<<<< HEAD
 + +func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *genesisT.Genesis, overrideMystique *big.Int) (ctypes.ChainConfigurator, common.Hash, error) {
 + +	if genesis != nil && confp.IsEmpty(genesis.Config) {
-+ +		return params.AllEthashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
++ +		return params.AllXephashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
 +++=======
 ++ func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *Genesis, overrideArrowGlacier *big.Int) (*params.ChainConfig, common.Hash, error) {
 ++ 	if genesis != nil && genesis.Config == nil {
-++ 		return params.AllEthashProtocolChanges, common.Hash{}, errGenesisNoConfig
+++ 		return params.AllXephashProtocolChanges, common.Hash{}, errGenesisNoConfig
 +++>>>>>>> foundation/release/1.10.12
 +  	}
 +  	// Just commit the new block if there is no stored genesis block.
@@ -7273,7 +7273,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		if err := newcfg.SetEIP3541Transition(&n); err != nil {
 + +			return newcfg, stored, err
 + +		}
-+ +		if err := newcfg.SetEthashEIP3554Transition(&n); err != nil {
++ +		if err := newcfg.SetXephashEIP3554Transition(&n); err != nil {
 + +			return newcfg, stored, err
 + +		}
 +++=======
@@ -7434,7 +7434,7 @@ index a1f0534fe..dcb9faecd 100644
 +  
 + -	"github.com/davecgh/go-spew/spew"
 +  	"github.com/ethereum/go-ethereum/common"
-+ -	"github.com/ethereum/go-ethereum/consensus/ethash"
++ -	"github.com/ethereum/go-ethereum/consensus/xephash"
 +  	"github.com/ethereum/go-ethereum/core/rawdb"
 + -	"github.com/ethereum/go-ethereum/core/vm"
 + -	"github.com/ethereum/go-ethereum/ethdb"
@@ -8067,7 +8067,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		BerlinBlock:         big.NewInt(0),
 + +		LondonBlock:         big.NewInt(0),
 + +		CatalystBlock:       big.NewInt(0),
-+ +		Ethash:              new(ctypes.EthashConfig),
++ +		Xephash:              new(ctypes.XephashConfig),
 +++=======
 ++ 	config := &params.ChainConfig{
 ++ 		ChainID:                 big.NewInt(1337),
@@ -8083,7 +8083,7 @@ index a1f0534fe..dcb9faecd 100644
 ++ 		BerlinBlock:             big.NewInt(0),
 ++ 		LondonBlock:             big.NewInt(0),
 ++ 		TerminalTotalDifficulty: big.NewInt(0),
-++ 		Ethash:                  new(params.EthashConfig),
+++ 		Xephash:                  new(params.XephashConfig),
 +++>>>>>>> foundation/release/1.10.12
 +  	}
 + -	genesis := &core.Genesis{
@@ -8368,7 +8368,7 @@ index a1f0534fe..dcb9faecd 100644
 + +	} else {
 + +		gspec.Config.SetEIP1559Transition(nil)
 + +	}
-+ +	engine := ethash.NewFaker()
++ +	engine := xephash.NewFaker()
 + +	db := rawdb.NewMemoryDatabase()
 + +	genesis := core.MustCommitGenesis(db, gspec)
 + +
@@ -8382,7 +8382,7 @@ index a1f0534fe..dcb9faecd 100644
 ++ 	)
 ++ 	config.LondonBlock = londonBlock
 ++ 	config.ArrowGlacierBlock = londonBlock
-++ 	engine := ethash.NewFaker()
+++ 	engine := xephash.NewFaker()
 ++ 	db := rawdb.NewMemoryDatabase()
 ++ 	genesis, err := gspec.Commit(db)
 ++ 	if err != nil {
@@ -8691,7 +8691,7 @@ index a1f0534fe..dcb9faecd 100644
  ++<<<<<<< HEAD
 - +	x := ABCDEF
 - +	y := ABCDEF
-+ +	chaincfg := &goethereum.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), EWASMBlock: nil, CatalystBlock: nil, Ethash: new(ctypes.EthashConfig), Clique: nil}
++ +	chaincfg := &goethereum.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), EWASMBlock: nil, CatalystBlock: nil, Xephash: new(ctypes.XephashConfig), Clique: nil}
  ++=======
 -+ 	x := alphabetSoup
 -+ 	y := alphabetSoup
@@ -8701,7 +8701,7 @@ index a1f0534fe..dcb9faecd 100644
 -  }
 -
 -  func BenchmarkOpAddmod(b *testing.B) {
-++ 	chaincfg := &params.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), TerminalTotalDifficulty: nil, Ethash: new(params.EthashConfig), Clique: nil}
+++ 	chaincfg := &params.ChainConfig{ChainID: big.NewInt(1), HomesteadBlock: big.NewInt(0), DAOForkBlock: nil, DAOForkSupport: false, EIP150Block: big.NewInt(0), EIP150Hash: common.Hash{}, EIP155Block: big.NewInt(0), EIP158Block: big.NewInt(0), ByzantiumBlock: big.NewInt(100), ConstantinopleBlock: big.NewInt(0), PetersburgBlock: big.NewInt(0), IstanbulBlock: big.NewInt(200), MuirGlacierBlock: big.NewInt(0), BerlinBlock: big.NewInt(300), LondonBlock: big.NewInt(0), TerminalTotalDifficulty: nil, Xephash: new(params.XephashConfig), Clique: nil}
 +++>>>>>>> foundation/release/1.10.12
 +  	chaincfg.ByzantiumBlock = big.NewInt(100)
 +  	chaincfg.IstanbulBlock = big.NewInt(200)
@@ -10515,17 +10515,17 @@ index a1f0534fe..dcb9faecd 100644
 ++ 	"github.com/ethereum/go-ethereum/common"
 +++>>>>>>> foundation/release/1.10.12
 +  	"github.com/ethereum/go-ethereum/common/fdlimit"
-+  	"github.com/ethereum/go-ethereum/consensus/ethash"
++  	"github.com/ethereum/go-ethereum/consensus/xephash"
 +  	"github.com/ethereum/go-ethereum/core"
 +@@@ -59,7 -57,7 +63,11 @@@ func main() 
 +  		faucets[i], _ = crypto.GenerateKey()
 +  	}
-+  	// Pre-generate the ethash mining DAG so we don't race
++  	// Pre-generate the xephash mining DAG so we don't race
  ++<<<<<<< HEAD
 - +golang.org/x/mod v0.1.1-0.20191107180719-034126e5016b/go.mod h1:QqPTAvyqsEbceGzBzNggFXnrqF1CaUcvgkdR5Ot7KZg=
 - +golang.org/x/mod v0.1.1-0.20191209134235-331c550502dd/go.mod h1:s0Qsj1ACt9ePp/hMypM3fl4fZqREWJwdYDEqhRiZZUA=
 - +golang.org/x/net v0.0.0-20180719180050-a680a1efc54d/go.mod h1:mL1N/T3taQHkDXs73rZJwtUhF3w3ftmwwsq0BUmARs4=
-+ +	ethash.MakeDataset(1, ethash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".ethash"))
++ +	xephash.MakeDataset(1, xephash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".xephash"))
  ++=======
 -+ golang.org/x/mod v0.3.0/go.mod h1:s0Qsj1ACt9ePp/hMypM3fl4fZqREWJwdYDEqhRiZZUA=
 -+ golang.org/x/mod v0.4.2/go.mod h1:s0Qsj1ACt9ePp/hMypM3fl4fZqREWJwdYDEqhRiZZUA=
@@ -10554,10 +10554,10 @@ index a1f0534fe..dcb9faecd 100644
 - +golang.org/x/net v0.0.0-20200324143707-d3edc9973b7e/go.mod h1:qpuaurCH72eLCgpAm/N6yyVIVM9cpaDIP3A8BGJEC5A=
 -  golang.org/x/net v0.0.0-20200520004742-59133d7f0dd7/go.mod h1:qpuaurCH72eLCgpAm/N6yyVIVM9cpaDIP3A8BGJEC5A=
 -  golang.org/x/net v0.0.0-20200813134508-3edf25e44fcc/go.mod h1:/O7V0waA8r7cgGh81Ro3o1hOxt32SMVPicZroKQ2sZA=
-++ 	ethash.MakeDataset(1, ethconfig.Defaults.Ethash.DatasetDir)
+++ 	xephash.MakeDataset(1, ethconfig.Defaults.Xephash.DatasetDir)
 +++>>>>>>> foundation/release/1.10.12
 +  
-+  	// Create an Ethash network based off of the Ropsten config
++  	// Create an Xephash network based off of the Ropsten config
 +  	genesis := makeGenesis(faucets)
 +@@@ -109,9 -106,19 +116,19 @@@
 +  
@@ -10580,10 +10580,10 @@ index a1f0534fe..dcb9faecd 100644
 +  		// Pick a random mining node
 +  		index := rand.Intn(len(faucets))
 +  		backend := nodes[index%len(nodes)]
-+diff --cc miner/stress/ethash/main.go
++diff --cc miner/stress/xephash/main.go
 +index f897a930e,bd9111ee3..000000000
-+--- a/miner/stress/ethash/main.go
-++++ b/miner/stress/ethash/main.go
++--- a/miner/stress/xephash/main.go
+++++ b/miner/stress/xephash/main.go
 +@@@ -23,10 -23,10 +23,14 @@@ import 
 +  	"math/big"
 +  	"math/rand"
@@ -10613,17 +10613,17 @@ index a1f0534fe..dcb9faecd 100644
 ++ 	"github.com/ethereum/go-ethereum/common"
 +++>>>>>>> foundation/release/1.10.12
 +  	"github.com/ethereum/go-ethereum/common/fdlimit"
-+  	"github.com/ethereum/go-ethereum/consensus/ethash"
++  	"github.com/ethereum/go-ethereum/consensus/xephash"
 +  	"github.com/ethereum/go-ethereum/core"
 +@@@ -55,7 -53,7 +59,11 @@@ func main() 
 +  		faucets[i], _ = crypto.GenerateKey()
 +  	}
-+  	// Pre-generate the ethash mining DAG so we don't race
++  	// Pre-generate the xephash mining DAG so we don't race
  ++<<<<<<< HEAD
 - +golang.org/x/sync v0.0.0-20200625203802-6e8e738ad208 h1:qwRHBd0NqMbJxfbotnDhm2ByMI1Shq4Y6oRJo21SGJA=
 - +golang.org/x/sync v0.0.0-20200625203802-6e8e738ad208/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 - +golang.org/x/sys v0.0.0-20180823144017-11551d06cbcc/go.mod h1:STP8DvDyc/dI5b8T5hshtkjS+E42TnysNCUPdjciGhY=
-+ +	ethash.MakeDataset(1, ethash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".ethash"))
++ +	xephash.MakeDataset(1, xephash.CalcEpochLength(0, nil), filepath.Join(os.Getenv("HOME"), ".xephash"))
  ++=======
 -+ golang.org/x/sync v0.0.0-20201020160332-67f06af15bc9/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 -+ golang.org/x/sync v0.0.0-20210220032951-036812b2e83c h1:5KslGYwFpkhGh+Q16bwMP3cOontH8FOep7tGV86Y7SQ=
@@ -10647,10 +10647,10 @@ index a1f0534fe..dcb9faecd 100644
 - +golang.org/x/sys v0.0.0-20200824131525-c12d262b63d8/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
 - +golang.org/x/sys v0.0.0-20200930185726-fdedc70b468f/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
 - +golang.org/x/sys v0.0.0-20201101102859-da207088b7d1/go.mod h1:h1NjWce9XRLGQEsW7wpKNCjG9DtNlClVuFLEZdDNbEs=
-++ 	ethash.MakeDataset(1, ethconfig.Defaults.Ethash.DatasetDir)
+++ 	xephash.MakeDataset(1, ethconfig.Defaults.Xephash.DatasetDir)
 +++>>>>>>> foundation/release/1.10.12
 +  
-+  	// Create an Ethash network based off of the Ropsten config
++  	// Create an Xephash network based off of the Ropsten config
 +  	genesis := makeGenesis(faucets)
 +diff --cc params/alloc.go
 +index 3b1d3c747,3d053904e..000000000
@@ -10763,7 +10763,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		MuirGlacierBlock:          big.NewInt(9_200_000),
 + +		BerlinBlock:               big.NewInt(12_244_000),
 + +		LondonBlock:               big.NewInt(12_965_000),
-+ +		Ethash:                    new(ctypes.EthashConfig),
++ +		Xephash:                    new(ctypes.XephashConfig),
 + +	}
 + +
 + +	// MainnetTrustedCheckpoint contains the light client trusted checkpoint for the main network.
@@ -10799,7 +10799,7 @@ index a1f0534fe..dcb9faecd 100644
 ++ 		BerlinBlock:         big.NewInt(12_244_000),
 ++ 		LondonBlock:         big.NewInt(12_965_000),
 ++ 		ArrowGlacierBlock:   big.NewInt(13_773_000),
-++ 		Ethash:              new(EthashConfig),
+++ 		Xephash:              new(XephashConfig),
 ++ 	}
 ++ 
 ++ 	// MainnetTrustedCheckpoint contains the light client trusted checkpoint for the main network.
@@ -10878,7 +10878,7 @@ index a1f0534fe..dcb9faecd 100644
 ++ 		MuirGlacierBlock:    big.NewInt(0),
 ++ 		BerlinBlock:         big.NewInt(0),
 ++ 		LondonBlock:         big.NewInt(0),
-++ 		Ethash:              new(EthashConfig),
+++ 		Xephash:              new(XephashConfig),
 ++ 	}
 ++ 
 ++ 	// SepoliaTrustedCheckpoint contains the light client trusted checkpoint for the Sepolia test network.
@@ -11081,7 +11081,7 @@ index a1f0534fe..dcb9faecd 100644
    	// This configuration is intentionally not using keyed fields to force anyone
    	// adding flags to the config to also have to set these fields.
  ++<<<<<<< HEAD
-  +	AllEthashProtocolChanges = &goethereum.ChainConfig{
+  +	AllXephashProtocolChanges = &goethereum.ChainConfig{
 - +		ChainID:                 big.NewInt(1337),
 - +		HomesteadBlock:          big.NewInt(0),
 - +		DAOForkBlock:            nil,
@@ -11098,7 +11098,7 @@ index a1f0534fe..dcb9faecd 100644
 - +		BerlinBlock:             big.NewInt(0),
 - +		YoloV3Block:             big.NewInt(0),
 - +		EWASMBlock:              nil,
-- +		Ethash:                  new(ctypes.EthashConfig),
+- +		Xephash:                  new(ctypes.XephashConfig),
 - +		Clique:                  nil,
 - +		TrustedCheckpoint:       nil,
 - +		TrustedCheckpointOracle: nil,
@@ -11120,7 +11120,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		LondonBlock:               big.NewInt(0),
 + +		EWASMBlock:                nil,
 + +		CatalystBlock:             nil,
-+ +		Ethash:                    new(ctypes.EthashConfig),
++ +		Xephash:                    new(ctypes.XephashConfig),
 + +		Clique:                    nil,
 + +		TrustedCheckpoint:         nil,
 + +		TrustedCheckpointOracle:   nil,
@@ -11131,10 +11131,10 @@ index a1f0534fe..dcb9faecd 100644
   +				}
   +	*/
  ++=======
--+ 	AllEthashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(EthashConfig), nil}
+-+ 	AllXephashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(XephashConfig), nil}
 -++>>>>>>> foundation/1.10.3
 -
-++ 	AllEthashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(EthashConfig), nil}
+++ 	AllXephashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(XephashConfig), nil}
 +++>>>>>>> foundation/release/1.10.12
 +  
    	// AllCliqueProtocolChanges contains every protocol change (EIPs) introduced
@@ -11157,7 +11157,7 @@ index a1f0534fe..dcb9faecd 100644
 - +		PetersburgBlock:     big.NewInt(0),
 - +		IstanbulBlock:       big.NewInt(0),
 - +		EWASMBlock:          nil,
-- +		Ethash:              nil,
+- +		Xephash:              nil,
 + +		ChainID:                   big.NewInt(1337),
 + +		SupportedProtocolVersions: vars.SupportedProtocolVersions,
 + +		HomesteadBlock:            big.NewInt(0),
@@ -11175,7 +11175,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		LondonBlock:               big.NewInt(0),
 + +		EWASMBlock:                nil,
 + +		CatalystBlock:             nil,
-+ +		Ethash:                    nil,
++ +		Xephash:                    nil,
   +		Clique: &ctypes.CliqueConfig{
   +			Period: 0,
   +			Epoch:  30000,
@@ -11197,7 +11197,7 @@ index a1f0534fe..dcb9faecd 100644
 - +		IstanbulBlock:           big.NewInt(0),
 - +		BerlinBlock:             big.NewInt(0),
 - +		EWASMBlock:              nil,
-- +		Ethash:                  new(ctypes.EthashConfig),
+- +		Xephash:                  new(ctypes.XephashConfig),
 - +		Clique:                  nil,
 - +		TrustedCheckpoint:       nil,
 - +		TrustedCheckpointOracle: nil,
@@ -11218,17 +11218,17 @@ index a1f0534fe..dcb9faecd 100644
 + +		LondonBlock:               big.NewInt(0),
 + +		EWASMBlock:                nil,
 + +		CatalystBlock:             nil,
-+ +		Ethash:                    new(ctypes.EthashConfig),
++ +		Xephash:                    new(ctypes.XephashConfig),
 + +		Clique:                    nil,
 + +		TrustedCheckpoint:         nil,
 + +		TrustedCheckpointOracle:   nil,
  ++=======
 -+ 	AllCliqueProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, nil, &CliqueConfig{Period: 0, Epoch: 30000}}
 -+
--+ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(EthashConfig), nil}
+-+ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(XephashConfig), nil}
 ++ 	AllCliqueProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, &CliqueConfig{Period: 0, Epoch: 30000}}
 ++ 
-++ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(EthashConfig), nil}
+++ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, new(XephashConfig), nil}
  + 	TestRules       = TestChainConfig.Rules(new(big.Int))
  + )
 -+
@@ -11329,18 +11329,18 @@ index a1f0534fe..dcb9faecd 100644
 ++ 	TerminalTotalDifficulty *big.Int `json:"terminalTotalDifficulty,omitempty"`
 ++ 
  + 	// Various consensus engines
- + 	Ethash *EthashConfig `json:"ethash,omitempty"`
+ + 	Xephash *XephashConfig `json:"xephash,omitempty"`
  + 	Clique *CliqueConfig `json:"clique,omitempty"`
  + }
 -+
 ++ 
- + // EthashConfig is the consensus engine configs for proof-of-work based sealing.
- + type EthashConfig struct{}
+ + // XephashConfig is the consensus engine configs for proof-of-work based sealing.
+ + type XephashConfig struct{}
 -+
 ++ 
  + // String implements the stringer interface, returning the consensus engine details.
- + func (c *EthashConfig) String() string {
- + 	return "ethash"
+ + func (c *XephashConfig) String() string {
+ + 	return "xephash"
  + }
 -+
 ++ 
@@ -12134,15 +12134,15 @@ index a1f0534fe..dcb9faecd 100644
 --  // and uses a simulated blockchain for testing purposes.
 --++<<<<<<< HEAD
 -- +func NewSimulatedBackendWithDatabase(database ethdb.Database, alloc genesisT.GenesisAlloc, gasLimit uint64) *SimulatedBackend {
--- +	genesis := genesisT.Genesis{Config: params.AllEthashProtocolChanges, GasLimit: gasLimit, Alloc: alloc}
+-- +	genesis := genesisT.Genesis{Config: params.AllXephashProtocolChanges, GasLimit: gasLimit, Alloc: alloc}
 -- +	core.MustCommitGenesis(database, &genesis)
 --++=======
 --+ // A simulated backend always uses chainID 1337.
 --+ func NewSimulatedBackendWithDatabase(database ethdb.Database, alloc core.GenesisAlloc, gasLimit uint64) *SimulatedBackend {
---+ 	genesis := core.Genesis{Config: params.AllEthashProtocolChanges, GasLimit: gasLimit, Alloc: alloc}
+--+ 	genesis := core.Genesis{Config: params.AllXephashProtocolChanges, GasLimit: gasLimit, Alloc: alloc}
 --+ 	genesis.MustCommit(database)
 --++>>>>>>> c2d2f4ed8f
---  	blockchain, _ := core.NewBlockChain(database, nil, genesis.Config, ethash.NewFaker(), vm.Config{}, nil, nil)
+--  	blockchain, _ := core.NewBlockChain(database, nil, genesis.Config, xephash.NewFaker(), vm.Config{}, nil, nil)
 --
 --  	backend := &SimulatedBackend{
 --@@@ -94,7 -92,8 +101,12 @@@
@@ -13291,10 +13291,10 @@ index a1f0534fe..dcb9faecd 100644
 -+  		cfg.NoDiscovery = true
 -+  		cfg.DiscoveryV5 = false
 -+  	}
--+diff --cc consensus/ethash/consensus.go
+-+diff --cc consensus/xephash/consensus.go
 -+index 884dd4c96,249c2f65e..000000000
--+--- a/consensus/ethash/consensus.go
--++++ b/consensus/ethash/consensus.go
+-+--- a/consensus/xephash/consensus.go
+-++++ b/consensus/xephash/consensus.go
 -+@@@ -303,13 -320,43 +311,41 @@@ func parent_diff_over_dbd(p *types.Head
 -+  // CalcDifficulty is the difficulty adjustment algorithm. It returns
 -+  // the difficulty that a new block should have when created at time
@@ -13350,7 +13350,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ -	return func(time uint64, parent *types.Header) *big.Int {
 -+ -		// https://github.com/ethereum/EIPs/issues/100.
 -+ +	// ADJUSTMENT algorithms
--+ +	if config.IsEnabled(config.GetEthashEIP100BTransition, next) {
+-+ +	if config.IsEnabled(config.GetXephashEIP100BTransition, next) {
 -+ +		// https://github.com/ethereum/EIPs/issues/100
 -+  		// algorithm:
 -+  		// diff = (parent_diff +
@@ -13372,7 +13372,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +// The total reward consists of the static block reward and rewards for
 -+ +// included uncles. The coinbase of each uncle block is also calculated.
 -+ +func GetRewards(config ctypes.ChainConfigurator, header *types.Header, uncles []*types.Header) (*big.Int, []*big.Int) {
--+ +	if config.IsEnabled(config.GetEthashECIP1017Transition, header.Number) {
+-+ +	if config.IsEnabled(config.GetXephashECIP1017Transition, header.Number) {
 -+ +		return ecip1017BlockReward(config, header, uncles)
 -+++=======
 -++ // AccumulateRewards credits the coinbase of the given block with the mining
@@ -13393,7 +13393,7 @@ index a1f0534fe..dcb9faecd 100644
 -+++>>>>>>> foundation/1.10.3
 -+  	}
 -+ +
--+ +	blockReward := ctypes.EthashBlockReward(config, header.Number)
+-+ +	blockReward := ctypes.XephashBlockReward(config, header.Number)
 -+ +
 -+  	// Accumulate the rewards for the miner and any included uncles
 -+ +	uncleRewards := make([]*big.Int, len(uncles))
@@ -13576,7 +13576,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +		EIP160Block:         big.NewInt(3000000),
 -+ +		ECIP1010PauseBlock:  big.NewInt(3000000),
 -+ +		ECIP1010Length:      big.NewInt(2000000),
--+ +		Ethash:              new(ctypes.EthashConfig),
+-+ +		Xephash:              new(ctypes.XephashConfig),
 -+ +	}
 -  +
 -- +	if err := os.MkdirAll(oldFaucetNodeDataDir, os.ModePerm); err != nil {
@@ -14317,18 +14317,18 @@ index a1f0534fe..dcb9faecd 100644
 --  		Name:  "rinkeby",
 --@@@ -307,8 -298,8 +340,13 @@@
 --  	}
---  	EthashDatasetDirFlag = DirectoryFlag{
---  		Name:  "ethash.dagdir",
+--  	XephashDatasetDirFlag = DirectoryFlag{
+--  		Name:  "xephash.dagdir",
 --++<<<<<<< HEAD
--- +		Usage: "Directory to store the [ethash|xephash] mining DAGs based on supported network",
--- +		Value: DirectoryString(eth.DefaultConfig.Ethash.DatasetDir),
+-- +		Usage: "Directory to store the [xephash|xephash] mining DAGs based on supported network",
+-- +		Value: DirectoryString(eth.DefaultConfig.Xephash.DatasetDir),
 --++=======
---+ 		Usage: "Directory to store the ethash mining DAGs",
---+ 		Value: DirectoryString(ethconfig.Defaults.Ethash.DatasetDir),
+--+ 		Usage: "Directory to store the xephash mining DAGs",
+--+ 		Value: DirectoryString(ethconfig.Defaults.Xephash.DatasetDir),
 --++>>>>>>> c2d2f4ed8f
 --  	}
---  	EthashDatasetsInMemoryFlag = cli.IntFlag{
---  		Name:  "ethash.dagsinmem",
+--  	XephashDatasetsInMemoryFlag = cli.IntFlag{
+--  		Name:  "xephash.dagsinmem",
 --@@@ -781,22 -754,24 +819,38 @@@
 --  // if none (or the empty string) is specified. If the node is starting a testnet,
 --  // then a subdirectory of the specified datadir will be used.
@@ -14491,50 +14491,50 @@ index a1f0534fe..dcb9faecd 100644
 --  }
 --
 --++<<<<<<< HEAD
--- +func setEthashDatasetDir(ctx *cli.Context, cfg *eth.Config) {
+-- +func setXephashDatasetDir(ctx *cli.Context, cfg *eth.Config) {
 -- +	switch {
--- +	case ctx.GlobalIsSet(EthashDatasetDirFlag.Name):
--- +		cfg.Ethash.DatasetDir = ctx.GlobalString(EthashDatasetDirFlag.Name)
+-- +	case ctx.GlobalIsSet(XephashDatasetDirFlag.Name):
+-- +		cfg.Xephash.DatasetDir = ctx.GlobalString(XephashDatasetDirFlag.Name)
 -- +
--- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Ethash.DatasetDir == eth.DefaultConfig.Ethash.DatasetDir:
+-- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Xephash.DatasetDir == eth.DefaultConfig.Xephash.DatasetDir:
 -- +		// ECIP-1099 is set, use xephash dir for DAGs instead
 -- +		home := HomeDir()
 -- +		if runtime.GOOS == "darwin" {
--- +			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Xephash")
+-- +			cfg.Xephash.DatasetDir = filepath.Join(home, "Library", "Xephash")
 -- +		} else if runtime.GOOS == "windows" {
 -- +			localappdata := os.Getenv("LOCALAPPDATA")
 -- +			if localappdata != "" {
--- +				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Xephash")
+-- +				cfg.Xephash.DatasetDir = filepath.Join(localappdata, "Xephash")
 -- +			} else {
--- +				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
+-- +				cfg.Xephash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
 -- +			}
 -- +		} else {
--- +			cfg.Ethash.DatasetDir = filepath.Join(home, ".xephash")
+-- +			cfg.Xephash.DatasetDir = filepath.Join(home, ".xephash")
 -- +		}
 -+ +	if compatErr := confp.Compatible(&headHeight, config, newConfig); compatErr != nil {
 -+ +		t.Fatal(err)
 -  +	}
 -  +}
 -  +
--- +func setEthashCacheDir(ctx *cli.Context, cfg *eth.Config) {
+-- +func setXephashCacheDir(ctx *cli.Context, cfg *eth.Config) {
 -- +	switch {
--- +	case ctx.GlobalIsSet(EthashCacheDirFlag.Name):
+-- +	case ctx.GlobalIsSet(XephashCacheDirFlag.Name):
 --++=======
---+ func setEthash(ctx *cli.Context, cfg *ethconfig.Config) {
---+ 	if ctx.GlobalIsSet(EthashCacheDirFlag.Name) {
+--+ func setXephash(ctx *cli.Context, cfg *ethconfig.Config) {
+--+ 	if ctx.GlobalIsSet(XephashCacheDirFlag.Name) {
 --++>>>>>>> c2d2f4ed8f
---  		cfg.Ethash.CacheDir = ctx.GlobalString(EthashCacheDirFlag.Name)
+--  		cfg.Xephash.CacheDir = ctx.GlobalString(XephashCacheDirFlag.Name)
 -+ +// This test is very similar and in some way redundant to generic.TestUnmarshalChainConfigurator2
 -+ +// but intended to be more "integrative".
 -+ +func TestSetupGenesisBlock2(t *testing.T) {
 -+ +	db := rawdb.NewMemoryDatabase()
 -  +
--- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Ethash.CacheDir == eth.DefaultConfig.Ethash.CacheDir:
+-- +	case (ctx.GlobalBool(ClassicFlag.Name) || ctx.GlobalBool(MordorFlag.Name)) && cfg.Xephash.CacheDir == eth.DefaultConfig.Xephash.CacheDir:
 -- +		// ECIP-1099 is set, use xephash dir for caches instead
--- +		cfg.Ethash.CacheDir = "xephash"
+-- +		cfg.Xephash.CacheDir = "xephash"
 --  	}
--- -	if ctx.GlobalIsSet(EthashDatasetDirFlag.Name) {
--- -		cfg.Ethash.DatasetDir = ctx.GlobalString(EthashDatasetDirFlag.Name)
+-- -	if ctx.GlobalIsSet(XephashDatasetDirFlag.Name) {
+-- -		cfg.Xephash.DatasetDir = ctx.GlobalString(XephashDatasetDirFlag.Name)
 -+ +	// An example of v1.9.6 multigeth config marshaled to JSON.
 -+ +	// Note the fields EIP1108FBlock; these were included accidentally because
 -+ +	// of a typo in the struct field json tags, and because of that, will
@@ -14557,7 +14557,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +  "byzantiumBlock": 8772000,
 -+ +  "constantinopleBlock": 9573000,
 -+ +  "petersburgBlock": 9573000,
--+ +  "ethash": {},
+-+ +  "xephash": {},
 -+ +  "trustedCheckpoint": null,
 -+ +  "trustedCheckpointOracle": null,
 -+ +  "networkId": 1,
@@ -14574,16 +14574,16 @@ index a1f0534fe..dcb9faecd 100644
 -+ +  "disposalBlock": 5900000
 -  +}
 -- +
--- +func setEthash(ctx *cli.Context, cfg *eth.Config) {
+-- +func setXephash(ctx *cli.Context, cfg *eth.Config) {
 -- +	// ECIP-1099
--- +	setEthashCacheDir(ctx, cfg)
--- +	setEthashDatasetDir(ctx, cfg)
+-- +	setXephashCacheDir(ctx, cfg)
+-- +	setXephashDatasetDir(ctx, cfg)
 -- +
 -- +	if ctx.GlobalBool(FakePoWPoissonFlag.Name) {
--- +		cfg.Ethash.PowMode = ethash.ModePoissonFake
+-- +		cfg.Xephash.PowMode = xephash.ModePoissonFake
 --  	}
---  	if ctx.GlobalIsSet(EthashCachesInMemoryFlag.Name) {
---  		cfg.Ethash.CachesInMem = ctx.GlobalInt(EthashCachesInMemoryFlag.Name)
+--  	if ctx.GlobalIsSet(XephashCachesInMemoryFlag.Name) {
+--  		cfg.Xephash.CachesInMem = ctx.GlobalInt(XephashCachesInMemoryFlag.Name)
 --@@@ -1588,32 -1443,19 +1637,35 @@@ func CheckExclusive(ctx *cli.Context, a
 --  	}
 --  }
@@ -14688,7 +14688,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +    "ecip1017FBlock": 5000000,
 -+ +    "ecip1017EraRounds": 5000000,
 -+ +    "disposalBlock": 5900000,
--+ +    "ethash": {},
+-+ +    "xephash": {},
 -+ +    "trustedCheckpoint": null,
 -+ +    "trustedCheckpointOracle": null,
 -+ +    "requireBlockHashes": {
@@ -14918,31 +14918,31 @@ index a1f0534fe..dcb9faecd 100644
 -- +			Epoch:  config.GetCliqueEpoch(),
 -- +		}, chainDb)
 --  	} else {
---  		engine = ethash.NewFaker()
+--  		engine = xephash.NewFaker()
 -- -		if !ctx.GlobalBool(FakePoWFlag.Name) {
 -- +		if ctx.GlobalBool(FakePoWPoissonFlag.Name) {
--- +			engine = ethash.NewPoissonFaker()
+-- +			engine = xephash.NewPoissonFaker()
 -- +		} else if !ctx.GlobalBool(FakePoWFlag.Name) {
---  			engine = ethash.New(ethash.Config{
+--  			engine = xephash.New(xephash.Config{
 --++<<<<<<< HEAD
--- +				CacheDir:         stack.ResolvePath(eth.DefaultConfig.Ethash.CacheDir),
--- +				CachesInMem:      eth.DefaultConfig.Ethash.CachesInMem,
--- +				CachesOnDisk:     eth.DefaultConfig.Ethash.CachesOnDisk,
--- +				CachesLockMmap:   eth.DefaultConfig.Ethash.CachesLockMmap,
--- +				DatasetDir:       stack.ResolvePath(eth.DefaultConfig.Ethash.DatasetDir),
--- +				DatasetsInMem:    eth.DefaultConfig.Ethash.DatasetsInMem,
--- +				DatasetsOnDisk:   eth.DefaultConfig.Ethash.DatasetsOnDisk,
--- +				DatasetsLockMmap: eth.DefaultConfig.Ethash.DatasetsLockMmap,
--- +				ECIP1099Block:    config.GetEthashECIP1099Transition(),
+-- +				CacheDir:         stack.ResolvePath(eth.DefaultConfig.Xephash.CacheDir),
+-- +				CachesInMem:      eth.DefaultConfig.Xephash.CachesInMem,
+-- +				CachesOnDisk:     eth.DefaultConfig.Xephash.CachesOnDisk,
+-- +				CachesLockMmap:   eth.DefaultConfig.Xephash.CachesLockMmap,
+-- +				DatasetDir:       stack.ResolvePath(eth.DefaultConfig.Xephash.DatasetDir),
+-- +				DatasetsInMem:    eth.DefaultConfig.Xephash.DatasetsInMem,
+-- +				DatasetsOnDisk:   eth.DefaultConfig.Xephash.DatasetsOnDisk,
+-- +				DatasetsLockMmap: eth.DefaultConfig.Xephash.DatasetsLockMmap,
+-- +				ECIP1099Block:    config.GetXephashECIP1099Transition(),
 --++=======
---+ 				CacheDir:         stack.ResolvePath(ethconfig.Defaults.Ethash.CacheDir),
---+ 				CachesInMem:      ethconfig.Defaults.Ethash.CachesInMem,
---+ 				CachesOnDisk:     ethconfig.Defaults.Ethash.CachesOnDisk,
---+ 				CachesLockMmap:   ethconfig.Defaults.Ethash.CachesLockMmap,
---+ 				DatasetDir:       stack.ResolvePath(ethconfig.Defaults.Ethash.DatasetDir),
---+ 				DatasetsInMem:    ethconfig.Defaults.Ethash.DatasetsInMem,
---+ 				DatasetsOnDisk:   ethconfig.Defaults.Ethash.DatasetsOnDisk,
---+ 				DatasetsLockMmap: ethconfig.Defaults.Ethash.DatasetsLockMmap,
+--+ 				CacheDir:         stack.ResolvePath(ethconfig.Defaults.Xephash.CacheDir),
+--+ 				CachesInMem:      ethconfig.Defaults.Xephash.CachesInMem,
+--+ 				CachesOnDisk:     ethconfig.Defaults.Xephash.CachesOnDisk,
+--+ 				CachesLockMmap:   ethconfig.Defaults.Xephash.CachesLockMmap,
+--+ 				DatasetDir:       stack.ResolvePath(ethconfig.Defaults.Xephash.DatasetDir),
+--+ 				DatasetsInMem:    ethconfig.Defaults.Xephash.DatasetsInMem,
+--+ 				DatasetsOnDisk:   ethconfig.Defaults.Xephash.DatasetsOnDisk,
+--+ 				DatasetsLockMmap: ethconfig.Defaults.Xephash.DatasetsLockMmap,
 --++>>>>>>> c2d2f4ed8f
 --  			}, nil, false)
 --  		}
@@ -15041,13 +15041,13 @@ index a1f0534fe..dcb9faecd 100644
 --  }
 --
 --  // Authorize injects a private key into the consensus engine to mint new blocks
---diff --cc consensus/ethash/consensus.go
+--diff --cc consensus/xephash/consensus.go
 --index 9a3e42c3dd,011a5688ef..0000000000
------ a/consensus/ethash/consensus.go
---+++ b/consensus/ethash/consensus.go
+----- a/consensus/xephash/consensus.go
+--+++ b/consensus/xephash/consensus.go
 --@@@ -41,8 -39,29 +41,34 @@@ import
 --
---  // Ethash proof-of-work protocol constants.
+--  // Xephash proof-of-work protocol constants.
 --  var (
 --++<<<<<<< HEAD
 -- +	maxUncles              = 2                // Maximum number of uncles allowed in a single block
@@ -15080,12 +15080,12 @@ index a1f0534fe..dcb9faecd 100644
 --  )
 --
 --  // Various error messages to mark blocks invalid. These should be private to
---@@@ -225,10 -242,10 +249,10 @@@ func (ethash *Ethash) VerifyUncles(chai
+--@@@ -225,10 -242,10 +249,10 @@@ func (xephash *Xephash) VerifyUncles(chai
 --  // verifyHeader checks whether a header conforms to the consensus rules of the
---  // stock Ethereum ethash engine.
+--  // stock Ethereum xephash engine.
 --  // See YP section 4.3.4. "Block Header Validity"
---- func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool) error {
---+ func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool, unixNow int64) error {
+--- func (xephash *Xephash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool) error {
+--+ func (xephash *Xephash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool, unixNow int64) error {
 --  	// Ensure that the header's extra-data section is of a reasonable size
 -- -	if uint64(len(header.Extra)) > params.MaximumExtraDataSize {
 -- -		return fmt.Errorf("extra-data too long: %d > %d", len(header.Extra), params.MaximumExtraDataSize)
@@ -15132,7 +15132,7 @@ index a1f0534fe..dcb9faecd 100644
 --
 -- -	bigTime := new(big.Int).SetUint64(time)
 -- -	bigParentTime := new(big.Int).SetUint64(parent.Time)
--- +	} else if config.IsEnabled(config.GetEthashEIP649Transition, next) {
+-- +	} else if config.IsEnabled(config.GetXephashEIP649Transition, next) {
 -- +		// The calculation uses the Byzantium rules, with bomb offset of 3M.
 -- +		// Specification EIP-649: https://eips.ethereum.org/EIPS/eip-649
 -- +		// Related meta-ish EIP-669: https://github.com/ethereum/EIPs/pull/669
@@ -15239,8 +15239,8 @@ index a1f0534fe..dcb9faecd 100644
 -- +
 -- +// VerifySeal implements consensus.Engine, checking whether the given block satisfies
 -- +// the PoW difficulty requirements.
--- +func (ethash *Ethash) VerifySeal(chain consensus.ChainHeaderReader, header *types.Header) error {
--- +	return ethash.verifySeal(chain, header, false)
+-- +func (xephash *Xephash) VerifySeal(chain consensus.ChainHeaderReader, header *types.Header) error {
+-- +	return xephash.verifySeal(chain, header, false)
 -- +}
 --++=======
 --+ // Exported for fuzzing
@@ -15250,18 +15250,18 @@ index a1f0534fe..dcb9faecd 100644
 --++>>>>>>> c2d2f4ed8f
 --
 --  // verifySeal checks whether a block satisfies the PoW difficulty requirements,
---  // either using the usual ethash cache for it, or alternatively using a full DAG
---@@@ -547,12 -576,11 +578,17 @@@ func (ethash *Ethash) Finalize(chain co
+--  // either using the usual xephash cache for it, or alternatively using a full DAG
+--@@@ -547,12 -576,11 +578,17 @@@ func (xephash *Xephash) Finalize(chain co
 --  // FinalizeAndAssemble implements consensus.Engine, accumulating the block and
 --  // uncle rewards, setting the final state and assembling the block.
---  func (ethash *Ethash) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, receipts []*types.Receipt) (*types.Block, error) {
+--  func (xephash *Xephash) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, receipts []*types.Receipt) (*types.Block, error) {
 --++<<<<<<< HEAD
 -- +	// Accumulate any block and uncle rewards and commit the final state root
 -- +	accumulateRewards(chain.Config(), state, header, uncles)
 -- +	header.Root = state.IntermediateRoot(chain.Config().IsEnabled(chain.Config().GetEIP161dTransition, header.Number))
 --++=======
 --+ 	// Finalize block
---+ 	ethash.Finalize(chain, header, state, txs, uncles)
+--+ 	xephash.Finalize(chain, header, state, txs, uncles)
 --++>>>>>>> c2d2f4ed8f
 --
 --  	// Header seems complete, assemble into a block and return
@@ -15270,10 +15270,10 @@ index a1f0534fe..dcb9faecd 100644
 --  }
 --
 --  // SealHash returns the hash of a block prior to it being sealed.
---diff --cc consensus/ethash/ethash.go
+--diff --cc consensus/xephash/xephash.go
 --index f5e6778237,550d99893d..0000000000
------ a/consensus/ethash/ethash.go
---+++ b/consensus/ethash/ethash.go
+----- a/consensus/xephash/xephash.go
+--+++ b/consensus/xephash/xephash.go
 --@@@ -34,10 -33,8 +34,14 @@@ import
 --  	"time"
 --  	"unsafe"
@@ -15295,7 +15295,7 @@ index a1f0534fe..dcb9faecd 100644
 --+++ b/console/console_test.go
 --@@@ -29,7 -29,9 +29,8 @@@ import
 --  	"github.com/ethereum/go-ethereum/common"
---  	"github.com/ethereum/go-ethereum/consensus/ethash"
+--  	"github.com/ethereum/go-ethereum/consensus/xephash"
 --  	"github.com/ethereum/go-ethereum/console/prompt"
 -- -	"github.com/ethereum/go-ethereum/core"
 --  	"github.com/ethereum/go-ethereum/eth"
@@ -15326,7 +15326,7 @@ index a1f0534fe..dcb9faecd 100644
 --  	"time"
 --
 --+ 	"github.com/ethereum/go-ethereum/consensus"
---  	"github.com/ethereum/go-ethereum/consensus/ethash"
+--  	"github.com/ethereum/go-ethereum/consensus/xephash"
 --  	"github.com/ethereum/go-ethereum/core/rawdb"
 --+ 	"github.com/ethereum/go-ethereum/core/types"
 --  	"github.com/ethereum/go-ethereum/core/vm"
@@ -15413,7 +15413,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +	// Initialize a fresh chain
 -- +	var (
 -- +		genesis = MustCommitGenesis(db, new(genesisT.Genesis))
--- +		engine  = ethash.NewFullFaker()
+-- +		engine  = xephash.NewFullFaker()
 -- +		gendb   = rawdb.NewMemoryDatabase()
 -- +
 -- +		// Snapshot is enabled, the first snapshot is created from the Genesis.
@@ -15421,7 +15421,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		// will happen during the block insertion.
 -- +		cacheConfig = defaultCacheConfig
 -- +	)
--- +	chain, err := NewBlockChain(db, cacheConfig, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +	chain, err := NewBlockChain(db, cacheConfig, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +	if err != nil {
 -- +		t.Fatalf("Failed to create chain: %v", err)
 -- +	}
@@ -15480,13 +15480,13 @@ index a1f0534fe..dcb9faecd 100644
 -- +		// the crash, we do restart twice here: one after the crash and one
 -- +		// after the normal stop. It's used to ensure the broken snapshot
 -- +		// can be detected all the time.
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
 -- +		chain.Stop()
 -- +
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15503,14 +15503,14 @@ index a1f0534fe..dcb9faecd 100644
 -- +			TrieTimeLimit:  5 * time.Minute,
 -- +			SnapshotLimit:  0,
 -- +		}
--- +		chain, err = NewBlockChain(db, cacheConfig, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, cacheConfig, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
 -- +		chain.InsertChain(gappedBlocks)
 -- +		chain.Stop()
 -- +
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15520,7 +15520,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		chain.SetHead(tt.setHead)
 -- +		chain.Stop()
 -- +
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15532,7 +15532,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +
 -- +		// Restart chain, forcibly flush the disk layer journal with new format
 -- +		newBlocks, _ := GenerateChain(params.TestChainConfig, blocks[len(blocks)-1], engine, gendb, tt.restartCrash, func(i int, b *BlockGen) {})
--- +		chain, err = NewBlockChain(db, cacheConfig, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, cacheConfig, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15544,7 +15544,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		// journal and latest state will be committed
 -- +
 -- +		// Restart the chain after the crash
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15553,7 +15553,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		chain.Stop()
 -- +
 -- +		// Restart the chain normally
--- +		chain, err = NewBlockChain(db, nil, params.AllEthashProtocolChanges, engine, vm.Config{}, nil, nil)
+-- +		chain, err = NewBlockChain(db, nil, params.AllXephashProtocolChanges, engine, vm.Config{}, nil, nil)
 -- +		if err != nil {
 -- +			t.Fatalf("Failed to recreate chain: %v", err)
 -- +		}
@@ -15644,7 +15644,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		signer  = types.LatestSigner(gspec.Config)
 --++>>>>>>> c2d2f4ed8f
 --  	)
---  	blocks, receipts := GenerateChain(gspec.Config, genesis, ethash.NewFaker(), gendb, 1024, func(i int, block *BlockGen) {
+--  	blocks, receipts := GenerateChain(gspec.Config, genesis, xephash.NewFaker(), gendb, 1024, func(i int, block *BlockGen) {
 --  		block.SetCoinbase(common.Address{0x00})
 --@@@ -840,8 -838,8 +846,13 @@@ func TestChainTxReorgs(t *testing.T)
 --  				addr3: {Balance: big.NewInt(1000000)},
@@ -15675,7 +15675,7 @@ index a1f0534fe..dcb9faecd 100644
 --++>>>>>>> c2d2f4ed8f
 --  	)
 --
---  	blockchain, _ := NewBlockChain(db, nil, gspec.Config, ethash.NewFaker(), vm.Config{}, nil, nil)
+--  	blockchain, _ := NewBlockChain(db, nil, gspec.Config, xephash.NewFaker(), vm.Config{}, nil, nil)
 --@@@ -998,9 -996,9 +1015,15 @@@ func TestLogRebirth(t *testing.T)
 --  		key1, _       = crypto.HexToECDSA("b71c71a67e1177ad4e901695e1b4b9ee17ae16c6668d313eac2f96dbcda3f291")
 --  		addr1         = crypto.PubkeyToAddress(key1.PublicKey)
@@ -15689,7 +15689,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		genesis       = gspec.MustCommit(db)
 --+ 		signer        = types.LatestSigner(gspec.Config)
 --++>>>>>>> c2d2f4ed8f
---  		engine        = ethash.NewFaker()
+--  		engine        = xephash.NewFaker()
 --  		blockchain, _ = NewBlockChain(db, nil, gspec.Config, engine, vm.Config{}, nil, nil)
 --  	)
 --@@@ -1062,9 -1060,9 +1085,15 @@@ func TestSideLogRebirth(t *testing.T)
@@ -15705,7 +15705,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		genesis       = gspec.MustCommit(db)
 --+ 		signer        = types.LatestSigner(gspec.Config)
 --++>>>>>>> c2d2f4ed8f
---  		blockchain, _ = NewBlockChain(db, nil, gspec.Config, ethash.NewFaker(), vm.Config{}, nil, nil)
+--  		blockchain, _ = NewBlockChain(db, nil, gspec.Config, xephash.NewFaker(), vm.Config{}, nil, nil)
 --  	)
 --
 --@@@ -1132,12 -1130,12 +1161,17 @@@ func TestReorgSideEvent(t *testing.T)
@@ -15727,7 +15727,7 @@ index a1f0534fe..dcb9faecd 100644
 --++>>>>>>> c2d2f4ed8f
 --  	)
 --
---  	blockchain, _ := NewBlockChain(db, nil, gspec.Config, ethash.NewFaker(), vm.Config{}, nil, nil)
+--  	blockchain, _ := NewBlockChain(db, nil, gspec.Config, xephash.NewFaker(), vm.Config{}, nil, nil)
 --@@@ -1301,7 -1295,7 +1335,11 @@@ func TestEIP155Transition(t *testing.T
 --  			}
 --  			block.AddTx(tx)
@@ -15779,7 +15779,7 @@ index a1f0534fe..dcb9faecd 100644
 --++>>>>>>> c2d2f4ed8f
 --  	)
 --  	height := uint64(128)
---  	blocks, receipts := GenerateChain(gspec.Config, genesis, ethash.NewFaker(), gendb, int(height), func(i int, block *BlockGen) {
+--  	blocks, receipts := GenerateChain(gspec.Config, genesis, xephash.NewFaker(), gendb, int(height), func(i int, block *BlockGen) {
 --@@@ -2209,9 -2203,9 +2261,15 @@@ func TestSkipStaleTxIndicesInFastSync(
 --  		key, _  = crypto.HexToECDSA("b71c71a67e1177ad4e901695e1b4b9ee17ae16c6668d313eac2f96dbcda3f291")
 --  		address = crypto.PubkeyToAddress(key.PublicKey)
@@ -15795,7 +15795,7 @@ index a1f0534fe..dcb9faecd 100644
 --++>>>>>>> c2d2f4ed8f
 --  	)
 --  	height := uint64(128)
---  	blocks, receipts := GenerateChain(gspec.Config, genesis, ethash.NewFaker(), gendb, int(height), func(i int, block *BlockGen) {
+--  	blocks, receipts := GenerateChain(gspec.Config, genesis, xephash.NewFaker(), gendb, int(height), func(i int, block *BlockGen) {
 --diff --cc core/genesis.go
 --index 1f6a7319b4,e05e27fe17..0000000000
 ----- a/core/genesis.go
@@ -15807,7 +15807,7 @@ index a1f0534fe..dcb9faecd 100644
 --++<<<<<<< HEAD
 -- +func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *genesisT.Genesis, ecbp1100 *big.Int) (ctypes.ChainConfigurator, common.Hash, error) {
 -- +	if genesis != nil && confp.IsEmpty(genesis.Config) {
--- +		return params.AllEthashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
+-- +		return params.AllXephashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
 --++=======
 --+ func SetupGenesisBlock(db ethdb.Database, genesis *Genesis) (*params.ChainConfig, common.Hash, error) {
 --+ 	return SetupGenesisBlockWithOverride(db, genesis, nil)
@@ -15815,7 +15815,7 @@ index a1f0534fe..dcb9faecd 100644
 --+
 --+ func SetupGenesisBlockWithOverride(db ethdb.Database, genesis *Genesis, overrideBerlin *big.Int) (*params.ChainConfig, common.Hash, error) {
 --+ 	if genesis != nil && genesis.Config == nil {
---+ 		return params.AllEthashProtocolChanges, common.Hash{}, errGenesisNoConfig
+--+ 		return params.AllXephashProtocolChanges, common.Hash{}, errGenesisNoConfig
 --++>>>>>>> c2d2f4ed8f
 --  	}
 --  	// Just commit the new block if there is no stored genesis block.
@@ -15920,7 +15920,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		return params.YoloV3ChainConfig
 --++>>>>>>> c2d2f4ed8f
 --  	default:
---  		return params.AllEthashProtocolChanges
+--  		return params.AllXephashProtocolChanges
 --  	}
 --@@@ -215,13 -291,13 +235,13 @@@ func GenesisToBlock(g *genesisT.Genesis
 --  	statedb.Commit(false)
@@ -16235,9 +16235,9 @@ index a1f0534fe..dcb9faecd 100644
 --  	// Mutate the block and state according to any hard-fork specs
 -- -	if p.config.DAOForkSupport && p.config.DAOForkBlock != nil && p.config.DAOForkBlock.Cmp(block.Number()) == 0 {
 -- -		misc.ApplyDAOHardFork(statedb)
--- +	isDAOSupport := p.config.IsEnabled(p.config.GetEthashEIP779Transition, block.Number())
+-- +	isDAOSupport := p.config.IsEnabled(p.config.GetXephashEIP779Transition, block.Number())
 -- +	if isDAOSupport {
--- +		if daoNumber := p.config.GetEthashEIP779Transition(); daoNumber != nil && *daoNumber == block.NumberU64() {
+-- +		if daoNumber := p.config.GetXephashEIP779Transition(); daoNumber != nil && *daoNumber == block.NumberU64() {
 -- +			misc.ApplyDAOHardFork(statedb)
 -- +		}
 --  	}
@@ -16863,9 +16863,9 @@ index a1f0534fe..dcb9faecd 100644
 --  		}
 --++<<<<<<< HEAD
 -- +
--- +		vmenv := NewEVM(vmctx, statedb, params.AllEthashProtocolChanges, Config{ExtraEips: []int{2200}})
+-- +		vmenv := NewEVM(vmctx, statedb, params.AllXephashProtocolChanges, Config{ExtraEips: []int{2200}})
 --++=======
---+ 		vmenv := NewEVM(vmctx, TxContext{}, statedb, params.AllEthashProtocolChanges, Config{ExtraEips: []int{2200}})
+--+ 		vmenv := NewEVM(vmctx, TxContext{}, statedb, params.AllXephashProtocolChanges, Config{ExtraEips: []int{2200}})
 --++>>>>>>> c2d2f4ed8f
 --
 --  		_, gas, err := vmenv.Call(AccountRef(common.Address{}), address, nil, tt.gaspool, new(big.Int))
@@ -17422,7 +17422,7 @@ index a1f0534fe..dcb9faecd 100644
 --
 --++<<<<<<< HEAD
 -- +// CreateConsensusEngine creates the required type of consensus engine instance for an Ethereum service
--- +func CreateConsensusEngine(stack *node.Node, chainConfig ctypes.ChainConfigurator, config *ethash.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
+-- +func CreateConsensusEngine(stack *node.Node, chainConfig ctypes.ChainConfigurator, config *xephash.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
 -- +	// If proof-of-authority is requested, set it up
 -- +	if chainConfig.GetConsensusEngineType().IsClique() {
 -- +		return clique.New(&ctypes.CliqueConfig{
@@ -17432,20 +17432,20 @@ index a1f0534fe..dcb9faecd 100644
 -- +	}
 -- +	// Otherwise assume proof-of-work
 -- +	switch config.PowMode {
--- +	case ethash.ModeFake:
--- +		log.Warn("Ethash used in fake mode")
--- +		return ethash.NewFaker()
--- +	case ethash.ModePoissonFake:
--- +		log.Warn("Ethash used in fake Poisson mode")
--- +		return ethash.NewPoissonFaker()
--- +	case ethash.ModeTest:
--- +		log.Warn("Ethash used in test mode")
--- +		return ethash.NewTester(nil, noverify)
--- +	case ethash.ModeShared:
--- +		log.Warn("Ethash used in shared mode")
--- +		return ethash.NewShared()
+-- +	case xephash.ModeFake:
+-- +		log.Warn("Xephash used in fake mode")
+-- +		return xephash.NewFaker()
+-- +	case xephash.ModePoissonFake:
+-- +		log.Warn("Xephash used in fake Poisson mode")
+-- +		return xephash.NewPoissonFaker()
+-- +	case xephash.ModeTest:
+-- +		log.Warn("Xephash used in test mode")
+-- +		return xephash.NewTester(nil, noverify)
+-- +	case xephash.ModeShared:
+-- +		log.Warn("Xephash used in shared mode")
+-- +		return xephash.NewShared()
 -- +	default:
--- +		engine := ethash.New(ethash.Config{
+-- +		engine := xephash.New(xephash.Config{
 -- +			CacheDir:         stack.ResolvePath(config.CacheDir),
 -- +			CachesInMem:      config.CachesInMem,
 -- +			CachesOnDisk:     config.CachesOnDisk,
@@ -17454,7 +17454,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +			DatasetsInMem:    config.DatasetsInMem,
 -- +			DatasetsOnDisk:   config.DatasetsOnDisk,
 -- +			DatasetsLockMmap: config.DatasetsLockMmap,
--- +			ECIP1099Block:    chainConfig.GetEthashECIP1099Transition(),
+-- +			ECIP1099Block:    chainConfig.GetXephashECIP1099Transition(),
 -- +		}, notify, noverify)
 -- +		engine.SetThreads(-1) // Disable CPU mining
 -- +		return engine
@@ -17665,24 +17665,24 @@ index a1f0534fe..dcb9faecd 100644
 --+ }
 --+
 --+ // CreateConsensusEngine creates a consensus engine for the given chain configuration.
---+ func CreateConsensusEngine(stack *node.Node, chainConfig *params.ChainConfig, config *ethash.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
+--+ func CreateConsensusEngine(stack *node.Node, chainConfig *params.ChainConfig, config *xephash.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
 --+ 	// If proof-of-authority is requested, set it up
 --+ 	if chainConfig.Clique != nil {
 --+ 		return clique.New(chainConfig.Clique, db)
 --+ 	}
 --+ 	// Otherwise assume proof-of-work
 --+ 	switch config.PowMode {
---+ 	case ethash.ModeFake:
---+ 		log.Warn("Ethash used in fake mode")
---+ 		return ethash.NewFaker()
---+ 	case ethash.ModeTest:
---+ 		log.Warn("Ethash used in test mode")
---+ 		return ethash.NewTester(nil, noverify)
---+ 	case ethash.ModeShared:
---+ 		log.Warn("Ethash used in shared mode")
---+ 		return ethash.NewShared()
+--+ 	case xephash.ModeFake:
+--+ 		log.Warn("Xephash used in fake mode")
+--+ 		return xephash.NewFaker()
+--+ 	case xephash.ModeTest:
+--+ 		log.Warn("Xephash used in test mode")
+--+ 		return xephash.NewTester(nil, noverify)
+--+ 	case xephash.ModeShared:
+--+ 		log.Warn("Xephash used in shared mode")
+--+ 		return xephash.NewShared()
 --+ 	default:
---+ 		engine := ethash.New(ethash.Config{
+--+ 		engine := xephash.New(xephash.Config{
 --+ 			CacheDir:         stack.ResolvePath(config.CacheDir),
 --+ 			CachesInMem:      config.CachesInMem,
 --+ 			CachesOnDisk:     config.CachesOnDisk,
@@ -17728,7 +17728,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		api         = NewPublicFilterAPI(backend, false, deadline)
 --+ 		genesis     = new(core.Genesis).MustCommit(db)
 --++>>>>>>> c2d2f4ed8f
---  		chain, _    = core.GenerateChain(params.TestChainConfig, genesis, ethash.NewFaker(), db, 10, func(i int, gen *core.BlockGen) {})
+--  		chain, _    = core.GenerateChain(params.TestChainConfig, genesis, xephash.NewFaker(), db, 10, func(i int, gen *core.BlockGen) {})
 --  		chainEvents = []core.ChainEvent{}
 --  	)
 --diff --cc eth/gasprice/gasprice_test.go
@@ -17751,7 +17751,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		signer = types.LatestSigner(gspec.Config)
 --++>>>>>>> c2d2f4ed8f
 --  	)
---  	engine := ethash.NewFaker()
+--  	engine := xephash.NewFaker()
 --  	db := rawdb.NewMemoryDatabase()
 --diff --cc eth/handler.go
 --index 132d7d98da,13fa701935..0000000000
@@ -18532,11 +18532,11 @@ index a1f0534fe..dcb9faecd 100644
 -- +		}
 --- 	}
 --- 	// Create a checkpoint aware protocol manager
---- 	blockchain, err := core.NewBlockChain(db, nil, config, ethash.NewFaker(), vm.Config{}, nil, nil)
+--- 	blockchain, err := core.NewBlockChain(db, nil, config, xephash.NewFaker(), vm.Config{}, nil, nil)
 --- 	if err != nil {
 --- 		t.Fatalf("failed to create new blockchain: %v", err)
 --- 	}
---- 	pm, err := NewProtocolManager(config, cht, syncmode, DefaultConfig.NetworkId, new(event.TypeMux), &testTxPool{pool: make(map[common.Hash]*types.Transaction)}, ethash.NewFaker(), blockchain, db, 1, nil)
+--- 	pm, err := NewProtocolManager(config, cht, syncmode, DefaultConfig.NetworkId, new(event.TypeMux), &testTxPool{pool: make(map[common.Hash]*types.Transaction)}, xephash.NewFaker(), blockchain, db, 1, nil)
 --- 	if err != nil {
 --- 		t.Fatalf("failed to start test protocol manager: %v", err)
 --- 	}
@@ -18634,7 +18634,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +func testBroadcastBlock(t *testing.T, totalPeers, broadcastExpected int) {
 -- +	var (
 -- +		evmux   = new(event.TypeMux)
--- +		pow     = ethash.NewFaker()
+-- +		pow     = xephash.NewFaker()
 -- +		db      = rawdb.NewMemoryDatabase()
 -- +		config  = &coregeth.CoreGethChainConfig{}
 -- +		gspec   = &genesisT.Genesis{Config: config}
@@ -18657,7 +18657,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +
 -- +		peers = append(peers, peer)
 -- +	}
--- +	chain, _ := core.GenerateChain(gspec.Config, genesis, ethash.NewFaker(), db, 1, func(i int, gen *core.BlockGen) {})
+-- +	chain, _ := core.GenerateChain(gspec.Config, genesis, xephash.NewFaker(), db, 1, func(i int, gen *core.BlockGen) {})
 -- +	pm.BroadcastBlock(chain[0], true /*propagate*/)
 -- +
 -- +	errCh := make(chan error, totalPeers)
@@ -18713,7 +18713,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +func TestBroadcastMalformedBlock(t *testing.T) {
 -- +	// Create a live node to test propagation with
 -- +	var (
--- +		engine  = ethash.NewFaker()
+-- +		engine  = xephash.NewFaker()
 -- +		db      = rawdb.NewMemoryDatabase()
 -- +		config  = &coregeth.CoreGethChainConfig{}
 -- +		gspec   = &genesisT.Genesis{Config: config}
@@ -18733,9 +18733,9 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		Alloc:  core.GenesisAlloc{testAddr: {Balance: big.NewInt(1000000)}},
 --+ 	}).MustCommit(db)
 --+
---+ 	chain, _ := core.NewBlockChain(db, nil, params.TestChainConfig, ethash.NewFaker(), vm.Config{}, nil, nil)
+--+ 	chain, _ := core.NewBlockChain(db, nil, params.TestChainConfig, xephash.NewFaker(), vm.Config{}, nil, nil)
 --+
---+ 	bs, _ := core.GenerateChain(params.TestChainConfig, chain.Genesis(), ethash.NewFaker(), db, blocks, nil)
+--+ 	bs, _ := core.GenerateChain(params.TestChainConfig, chain.Genesis(), xephash.NewFaker(), db, blocks, nil)
 --+ 	if _, err := chain.InsertChain(bs); err != nil {
 --+ 		panic(err)
 --+ 	}
@@ -18774,7 +18774,7 @@ index a1f0534fe..dcb9faecd 100644
 --- 	defer sink.close()
 ---
 --- 	// Create various combinations of malformed blocks
---- 	chain, _ := core.GenerateChain(gspec.Config, genesis, ethash.NewFaker(), db, 1, func(i int, gen *core.BlockGen) {})
+--- 	chain, _ := core.GenerateChain(gspec.Config, genesis, xephash.NewFaker(), db, 1, func(i int, gen *core.BlockGen) {})
 --+ }
 --
 --- 	malformedUncles := chain[0].Header()
@@ -21038,7 +21038,7 @@ index a1f0534fe..dcb9faecd 100644
 -  +
 -- +	// Create Ethereum Service
 -- +	config := &eth.Config{Genesis: genesis}
--- +	config.Ethash.PowMode = ethash.ModeFake
+-- +	config.Xephash.PowMode = xephash.ModeFake
 -- +
 -- +	return genesis, backend
 -+ +	return api.traceTx(ctx, msg, new(txTraceContext), vmctx, statedb, taskExtraContext, config)
@@ -21052,7 +21052,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +	chainConfig := genesis.Config
 -- +
 -- +	gblock := core.GenesisToBlock(genesis, db)
--- +	engine := ethash.NewFaker()
+-- +	engine := xephash.NewFaker()
 -- +	originalBlocks, _ := core.GenerateChain(chainConfig, gblock, engine, db, 10, func(i int, gen *core.BlockGen) {
 -- +		gen.OffsetTime(5)
 -- +		gen.SetExtra([]byte("test"))
@@ -21061,7 +21061,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +
 -- +	// Create Ethereum Service
 -- +	config := &eth.Config{Genesis: genesis}
--- +	config.Ethash.PowMode = ethash.ModeFake
+-- +	config.Xephash.PowMode = xephash.ModeFake
 -- +	ethservice, err := eth.New(backend, config)
 -- +	if err != nil {
 -- +		t.Fatalf("can't create new ethereum service: %v", err)
@@ -21240,7 +21240,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +	}
 -- +	// Create Ethereum Service
 -- +	config := &eth.Config{Genesis: genesis}
--- +	config.Ethash.PowMode = ethash.ModeFake
+-- +	config.Xephash.PowMode = xephash.ModeFake
 -- +	ethservice, err := eth.New(n, config)
 -- +	if err != nil {
 -- +		panic(fmt.Sprintf("can't create new ethereum service: %v", err))
@@ -21447,10 +21447,10 @@ index a1f0534fe..dcb9faecd 100644
 -- +	"eth_syncing",
 -- +	"eth_uninstallFilter",
 -- +	"eth_unsubscribe",
--- +	"ethash_getHashrate",
--- +	"ethash_getWork",
--- +	"ethash_submitHashRate",
--- +	"ethash_submitWork",
+-- +	"xephash_getHashrate",
+-- +	"xephash_getWork",
+-- +	"xephash_submitHashRate",
+-- +	"xephash_submitWork",
 -- +	"miner_getHashrate",
 -- +	"miner_setEtherbase",
 -- +	"miner_setExtra",
@@ -23317,8 +23317,8 @@ index a1f0534fe..dcb9faecd 100644
 --  		eventMux:       stack.EventMux(),
 --  		reqDist:        newRequestDistributor(peers, &mclock.System{}),
 --  		accountManager: stack.AccountManager(),
---- 		engine:         eth.CreateConsensusEngine(stack, chainConfig, &config.Ethash, nil, false, chainDb),
---+ 		engine:         ethconfig.CreateConsensusEngine(stack, chainConfig, &config.Ethash, nil, false, chainDb),
+--- 		engine:         eth.CreateConsensusEngine(stack, chainConfig, &config.Xephash, nil, false, chainDb),
+--+ 		engine:         ethconfig.CreateConsensusEngine(stack, chainConfig, &config.Xephash, nil, false, chainDb),
 --  		bloomRequests:  make(chan chan *bloombits.Retrieval),
 --++<<<<<<< HEAD
 -- +		bloomIndexer:   eth.NewBloomIndexer(chainDb, vars.BloomBitsBlocksClient, vars.HelperTrieConfirmations),
@@ -23594,7 +23594,7 @@ index a1f0534fe..dcb9faecd 100644
 --+++ b/miner/worker_test.go
 --@@@ -80,13 -77,29 +80,38 @@@ func init()
 --  	testTxPoolConfig.Journal = ""
---  	ethashChainConfig = params.TestChainConfig
+--  	xephashChainConfig = params.TestChainConfig
 --  	cliqueChainConfig = params.TestChainConfig
 -++ golang.org/x/sync v0.0.0-20201020160332-67f06af15bc9/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 -++ golang.org/x/sync v0.0.0-20210220032951-036812b2e83c h1:5KslGYwFpkhGh+Q16bwMP3cOontH8FOep7tGV86Y7SQ=
@@ -23897,7 +23897,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		PetersburgBlock:         big.NewInt(7280000),
 -- +		IstanbulBlock:           big.NewInt(9069000),
 -- +		MuirGlacierBlock:        big.NewInt(9200000),
--- +		Ethash:                  new(ctypes.EthashConfig),
+-- +		Xephash:                  new(ctypes.XephashConfig),
 -- +		TrustedCheckpoint:       MainnetTrustedCheckpoint,
 -- +		TrustedCheckpointOracle: MainnetCheckpointOracle,
 -- +	}
@@ -23924,7 +23924,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		IstanbulBlock:       big.NewInt(9_069_000),
 --+ 		MuirGlacierBlock:    big.NewInt(9_200_000),
 --+ 		BerlinBlock:         big.NewInt(12_244_000),
---+ 		Ethash:              new(EthashConfig),
+--+ 		Xephash:              new(XephashConfig),
 --+ 	}
 --+
 --+ 	// MainnetTrustedCheckpoint contains the light client trusted checkpoint for the main network.
@@ -23947,7 +23947,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		PetersburgBlock:     big.NewInt(4939394),
 -- +		IstanbulBlock:       big.NewInt(6485846),
 -- +		MuirGlacierBlock:    big.NewInt(7117117),
--- +		Ethash:              new(ctypes.EthashConfig),
+-- +		Xephash:              new(ctypes.XephashConfig),
 -- +	}
 -- +
 -- +	// RopstenTrustedCheckpoint contains the light client trusted checkpoint for the Ropsten test network.
@@ -23963,7 +23963,7 @@ index a1f0534fe..dcb9faecd 100644
 --+ 		IstanbulBlock:       big.NewInt(6_485_846),
 --+ 		MuirGlacierBlock:    big.NewInt(7_117_117),
 --+ 		BerlinBlock:         big.NewInt(9_812_189),
---+ 		Ethash:              new(EthashConfig),
+--+ 		Xephash:              new(XephashConfig),
 --+ 	}
 --+
 --+ 	// RopstenTrustedCheckpoint contains the light client trusted checkpoint for the Ropsten test network.
@@ -24049,7 +24049,7 @@ index a1f0534fe..dcb9faecd 100644
 - ++<<<<<<< HEAD
 -- +	GoerliChainConfig = &goethereum.ChainConfig{
 -- +		ChainID:                 big.NewInt(5),
--+ +	AllEthashProtocolChanges = &goethereum.ChainConfig{
+-+ +	AllXephashProtocolChanges = &goethereum.ChainConfig{
 -+ +		ChainID:                 big.NewInt(1337),
 -  +		HomesteadBlock:          big.NewInt(0),
 -  +		DAOForkBlock:            nil,
@@ -24101,7 +24101,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +		BerlinBlock:             big.NewInt(0),
 -+ +		YoloV3Block:             big.NewInt(0),
 -+ +		EWASMBlock:              nil,
--+ +		Ethash:                  new(ctypes.EthashConfig),
+-+ +		Xephash:                  new(ctypes.XephashConfig),
 -+ +		Clique:                  nil,
 -+ +		TrustedCheckpoint:       nil,
 -+ +		TrustedCheckpointOracle: nil,
@@ -24110,7 +24110,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +	/*
 -+ +				https://github.com/ethereum/go-ethereum/blob/master/params/config.go#L242
 -+ +
--+ +					AllEthashProtocolChanges = &ChainConfig{
+-+ +					AllXephashProtocolChanges = &ChainConfig{
 -+ +					big.NewInt(1337),
 -+ +					big.NewInt(0),
 -+ +					nil,
@@ -24126,7 +24126,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +					nil,
 -+ +					nil,
 -+ +					nil,
--+ +					new(EthashConfig),
+-+ +					new(XephashConfig),
 -+ +					nil
 -+ +					}
 -+ +
@@ -24162,7 +24162,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +					EWASMBlock  *big.Int `json:"ewasmBlock,omitempty"`  // EWASM switch block (nil = no fork, 0 = already activated)
 -+ +
 -+ +					// Various consensus engines
--+ +					Ethash *EthashConfig `json:"ethash,omitempty"`
+-+ +					Xephash *XephashConfig `json:"xephash,omitempty"`
 -+ +					Clique *CliqueConfig `json:"clique,omitempty"`
 -+ +				}
 -+ +	*/
@@ -24179,7 +24179,7 @@ index a1f0534fe..dcb9faecd 100644
 --@@@ -219,9 -217,9 +321,15 @@@
 --  		Threshold: 2,
 --  	}
--++ 	AllEthashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(EthashConfig), nil}
+-++ 	AllXephashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(XephashConfig), nil}
 -+++>>>>>>> foundation/1.10.3
 -
 --++<<<<<<< HEAD
@@ -24216,7 +24216,7 @@ index a1f0534fe..dcb9faecd 100644
 -   	// This configuration is intentionally not using keyed fields to force anyone
 -   	// adding flags to the config to also have to set these fields.
 - ++<<<<<<< HEAD
--- +	AllEthashProtocolChanges = &goethereum.ChainConfig{
+-- +	AllXephashProtocolChanges = &goethereum.ChainConfig{
 -- +		ChainID:                 big.NewInt(1137),
 -+ +	AllCliqueProtocolChanges = &goethereum.ChainConfig{
 -+ +		ChainID:             big.NewInt(1337),
@@ -24232,7 +24232,7 @@ index a1f0534fe..dcb9faecd 100644
 -+ +		PetersburgBlock:     big.NewInt(0),
 -+ +		IstanbulBlock:       big.NewInt(0),
 -+ +		EWASMBlock:          nil,
--+ +		Ethash:              nil,
+-+ +		Xephash:              nil,
 -+ +		Clique: &ctypes.CliqueConfig{
 -+ +			Period: 0,
 -+ +			Epoch:  30000,
@@ -24255,7 +24255,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		YoloV2Block:             nil,
 -+ +		BerlinBlock:             big.NewInt(0),
 -  +		EWASMBlock:              nil,
--  +		Ethash:                  new(ctypes.EthashConfig),
+-  +		Xephash:                  new(ctypes.XephashConfig),
 -  +		Clique:                  nil,
 -  +		TrustedCheckpoint:       nil,
 -  +		TrustedCheckpointOracle: nil,
@@ -24264,7 +24264,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +	/*
 -- +			https://github.com/ethereum/go-ethereum/blob/master/params/config.go#L242
 -- +
--- +				AllEthashProtocolChanges = &ChainConfig{
+-- +				AllXephashProtocolChanges = &ChainConfig{
 -- +				big.NewInt(1337),
 -- +				big.NewInt(0),
 -- +				nil,
@@ -24280,11 +24280,11 @@ index a1f0534fe..dcb9faecd 100644
 -- +				nil,
 -- +				nil,
 -- +				nil,
--- +				new(EthashConfig),
+-- +				new(XephashConfig),
 -- +				nil
 -- +				}
 - ++=======
---+ 	AllEthashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, new(EthashConfig), nil}
+--+ 	AllXephashProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, new(XephashConfig), nil}
 --+
 --+ 	// AllCliqueProtocolChanges contains every protocol change (EIPs) introduced
 --+ 	// and accepted by the Ethereum core developers into the Clique consensus.
@@ -24294,8 +24294,8 @@ index a1f0534fe..dcb9faecd 100644
 --+ 	AllCliqueProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, &CliqueConfig{Period: 0, Epoch: 30000}}
 -++ 	AllCliqueProtocolChanges = &ChainConfig{big.NewInt(1337), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, nil, &CliqueConfig{Period: 0, Epoch: 30000}}
 - +
---+ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, new(EthashConfig), nil}
--++ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(EthashConfig), nil}
+--+ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, new(XephashConfig), nil}
+-++ 	TestChainConfig = &ChainConfig{big.NewInt(1), big.NewInt(0), nil, false, big.NewInt(0), common.Hash{}, big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), big.NewInt(0), nil, nil, nil, new(XephashConfig), nil}
 - + 	TestRules       = TestChainConfig.Rules(new(big.Int))
 - + )
 - +
@@ -24408,7 +24408,7 @@ index a1f0534fe..dcb9faecd 100644
 + +		}
   +
 - + 	// Various consensus engines
-- + 	Ethash *EthashConfig `json:"ethash,omitempty"`
+- + 	Xephash *XephashConfig `json:"xephash,omitempty"`
 -@@ -11066,132 +3106,59 @@ index 51fa97c6fd,8f8b36b57d..0000000000
 - + func (c *ChainConfig) IsDAOFork(num *big.Int) bool {
 - + 	return isForked(c.DAOForkBlock, num)
@@ -24481,7 +24481,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +
 --++<<<<<<< HEAD
 -- +				// Various consensus engines
--- +				Ethash *EthashConfig `json:"ethash,omitempty"`
+-- +				Xephash *XephashConfig `json:"xephash,omitempty"`
 -- +				Clique *CliqueConfig `json:"clique,omitempty"`
 -- +			}
 -- +	*/
@@ -24505,7 +24505,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		PetersburgBlock:     big.NewInt(0),
 -- +		IstanbulBlock:       big.NewInt(0),
 -- +		EWASMBlock:          nil,
--- +		Ethash:              nil,
+-- +		Xephash:              nil,
 -- +		Clique: &ctypes.CliqueConfig{
 -- +			Period: 0,
 -- +			Epoch:  30000,
@@ -24529,7 +24529,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		PetersburgBlock:         big.NewInt(0),
 -- +		IstanbulBlock:           big.NewInt(0),
 -- +		EWASMBlock:              nil,
--- +		Ethash:                  new(ctypes.EthashConfig),
+-- +		Xephash:                  new(ctypes.XephashConfig),
 -- +		Clique:                  nil,
 -- +		TrustedCheckpoint:       nil,
 -- +		TrustedCheckpointOracle: nil,
@@ -24599,7 +24599,7 @@ index a1f0534fe..dcb9faecd 100644
 +  	},
 + -	"BerlinToLondonAt5": {
 + +	"BerlinToLondonAt5": &goethereum.ChainConfig{
-+ +		Ethash:              new(ctypes.EthashConfig),
++ +		Xephash:              new(ctypes.XephashConfig),
 +  		ChainID:             big.NewInt(1),
 +  		HomesteadBlock:      big.NewInt(0),
 +  		EIP150Block:         big.NewInt(0),
@@ -24626,7 +24626,7 @@ index a1f0534fe..dcb9faecd 100644
 +  	},
 + +	"ETC_Magneto": &coregeth.CoreGethChainConfig{
 + +		NetworkID:       1,
-+ +		Ethash:          new(ctypes.EthashConfig),
++ +		Xephash:          new(ctypes.XephashConfig),
 + +		ChainID:         big.NewInt(61),
 + +		EIP2FBlock:      big.NewInt(0),
 + +		EIP7FBlock:      big.NewInt(0),

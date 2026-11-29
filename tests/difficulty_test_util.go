@@ -22,7 +22,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/params/types/coregeth"
 	"github.com/ethereum/go-ethereum/params/types/ctypes"
@@ -64,7 +64,7 @@ func (test *DifficultyTest) Run(config ctypes.ChainConfigurator) error {
 		UncleHash:  uncleHash,
 	}
 
-	actual := ethash.CalcDifficulty(config, test.CurrentTimestamp, parent)
+	actual := xephash.CalcDifficulty(config, test.CurrentTimestamp, parent)
 	exp := test.CurrentDifficulty
 
 	if actual.Cmp(exp) != 0 {
@@ -77,7 +77,7 @@ func (test *DifficultyTest) Run(config ctypes.ChainConfigurator) error {
 
 var (
 	mainnetChainConfig = &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(1150000),
 		DAOForkBlock:   big.NewInt(1920000),
@@ -93,28 +93,28 @@ var (
 var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 	"Frontier": &goethereum.ChainConfig{},
 	"Homestead": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		HomesteadBlock: big.NewInt(0),
 	},
 	"Byzantium": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ByzantiumBlock: big.NewInt(0),
 	},
 	"GrayGlacier": &goethereum.ChainConfig{
-		Ethash:           new(ctypes.EthashConfig),
+		Xephash:           new(ctypes.XephashConfig),
 		GrayGlacierBlock: big.NewInt(0),
 	},
 	"MainNetwork":       mainnetChainConfig,
 	"CustomMainNetwork": mainnetChainConfig,
 	"Constantinople": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		HomesteadBlock:      big.NewInt(0),
 		ByzantiumBlock:      big.NewInt(0),
 		ConstantinopleBlock: big.NewInt(0),
 	},
 	"difficulty.json": mainnetChainConfig,
 	"ETC_Atlantis": &coregeth.CoreGethChainConfig{
-		Ethash:     new(ctypes.EthashConfig),
+		Xephash:     new(ctypes.XephashConfig),
 		NetworkID:  1,
 		ChainID:    big.NewInt(1),
 		EIP2FBlock: big.NewInt(0),
@@ -175,7 +175,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		ECBP1100FBlock:     big.NewInt(0), // ETA 09 Oct 2020
 	},
 	"ETC_Agharta": &coregeth.CoreGethChainConfig{
-		Ethash:     new(ctypes.EthashConfig),
+		Xephash:     new(ctypes.XephashConfig),
 		NetworkID:  1,
 		ChainID:    big.NewInt(1),
 		EIP2FBlock: big.NewInt(0),
@@ -236,7 +236,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		ECBP1100FBlock:     big.NewInt(0), // ETA 09 Oct 2020
 	},
 	"EIP2384": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		HomesteadBlock:      big.NewInt(0),
 		ByzantiumBlock:      big.NewInt(0),
 		ConstantinopleBlock: big.NewInt(0),
@@ -244,7 +244,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		MuirGlacierBlock:    big.NewInt(0),
 	},
 	"ETC_Phoenix": &coregeth.CoreGethChainConfig{
-		Ethash:     new(ctypes.EthashConfig),
+		Xephash:     new(ctypes.XephashConfig),
 		NetworkID:  1,
 		ChainID:    big.NewInt(1),
 		EIP2FBlock: big.NewInt(0),
@@ -305,7 +305,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		ECBP1100FBlock:     big.NewInt(0), // ETA 09 Oct 2020
 	},
 	"ETC_Magneto": &coregeth.CoreGethChainConfig{
-		Ethash:     new(ctypes.EthashConfig),
+		Xephash:     new(ctypes.XephashConfig),
 		NetworkID:  1,
 		ChainID:    big.NewInt(1),
 		EIP2FBlock: big.NewInt(0),
@@ -366,7 +366,7 @@ var difficultyChainConfigurations = map[string]ctypes.ChainConfigurator{
 		ECBP1100FBlock:     big.NewInt(0), // ETA 09 Oct 2020
 	},
 	"ETC_Mystique": &coregeth.CoreGethChainConfig{
-		Ethash:     new(ctypes.EthashConfig),
+		Xephash:     new(ctypes.XephashConfig),
 		NetworkID:  1,
 		ChainID:    big.NewInt(1),
 		EIP2FBlock: big.NewInt(0),

@@ -413,10 +413,10 @@ func Equivalent(a, b ctypes.ChainConfigurator) error {
 		}
 	}
 
-	if a.GetConsensusEngineType() == ctypes.ConsensusEngineT_Ethash {
+	if a.GetConsensusEngineType() == ctypes.ConsensusEngineT_Xephash {
 		for _, f := range fa { // fa and fb are fork-equivalent
-			ar := ctypes.EthashBlockReward(a, new(big.Int).SetUint64(f))
-			br := ctypes.EthashBlockReward(b, new(big.Int).SetUint64(f))
+			ar := ctypes.XephashBlockReward(a, new(big.Int).SetUint64(f))
+			br := ctypes.XephashBlockReward(b, new(big.Int).SetUint64(f))
 			if ar.Cmp(br) != 0 {
 				return fmt.Errorf("mismatch block reward, fork block: %v, A: %v, B: %v", f, ar, br)
 			}

@@ -28,7 +28,7 @@ import (
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/consensus/beacon"
 	"github.com/ethereum/go-ethereum/consensus/clique"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/consensus/lyra2"
 	"github.com/ethereum/go-ethereum/core/txpool/blobpool"
 	"github.com/ethereum/go-ethereum/core/txpool/legacypool"
@@ -56,8 +56,8 @@ var FullNodeGPO = gasprice.Config{
 // Defaults contains default settings for use on the Ethereum main net.
 var Defaults = Config{
 	SyncMode: downloader.SnapSync,
-	Ethash: ethash.Config{
-		CacheDir:         "ethash",
+	Xephash: xephash.Config{
+		CacheDir:         "xephash",
 		CachesInMem:      2,
 		CachesOnDisk:     3,
 		CachesLockMmap:   false,
@@ -95,16 +95,16 @@ func init() {
 		}
 	}
 	if runtime.GOOS == "darwin" {
-		Defaults.Ethash.DatasetDir = filepath.Join(home, "Library", "Ethash")
+		Defaults.Xephash.DatasetDir = filepath.Join(home, "Library", "Xephash")
 	} else if runtime.GOOS == "windows" {
 		localappdata := os.Getenv("LOCALAPPDATA")
 		if localappdata != "" {
-			Defaults.Ethash.DatasetDir = filepath.Join(localappdata, "Ethash")
+			Defaults.Xephash.DatasetDir = filepath.Join(localappdata, "Xephash")
 		} else {
-			Defaults.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Ethash")
+			Defaults.Xephash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
 		}
 	} else {
-		Defaults.Ethash.DatasetDir = filepath.Join(home, ".ethash")
+		Defaults.Xephash.DatasetDir = filepath.Join(home, ".xephash")
 	}
 }
 
@@ -177,8 +177,8 @@ type Config struct {
 	// Mining options
 	Miner miner.Config
 
-	// Ethash options
-	Ethash ethash.Config
+	// Xephash options
+	Xephash xephash.Config
 
 	// Transaction pool options
 	TxPool   legacypool.Config
@@ -235,7 +235,7 @@ type Config struct {
 }
 
 // CreateConsensusEngine creates a consensus engine for the given chain configuration.
-func CreateConsensusEngine(stack *node.Node, ethashConfig *ethash.Config, cliqueConfig *ctypes.CliqueConfig, lyra2Config *lyra2.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
+func CreateConsensusEngine(stack *node.Node, xephashConfig *xephash.Config, cliqueConfig *ctypes.CliqueConfig, lyra2Config *lyra2.Config, notify []string, noverify bool, db ethdb.Database) consensus.Engine {
 	// If proof-of-authority is requested, set it up
 	var engine consensus.Engine
 	if cliqueConfig != nil {
@@ -243,34 +243,34 @@ func CreateConsensusEngine(stack *node.Node, ethashConfig *ethash.Config, clique
 	} else if lyra2Config != nil {
 		engine = lyra2.New(lyra2Config, notify, noverify)
 	} else {
-		switch ethashConfig.PowMode {
-		case ethash.ModeFake:
-			log.Warn("Ethash used in fake mode")
-			engine = ethash.NewFaker()
-		case ethash.ModeTest:
-			log.Warn("Ethash used in test mode")
-			engine = ethash.NewTester(nil, noverify)
-		case ethash.ModeShared:
-			log.Warn("Ethash used in shared mode")
-			engine = ethash.NewShared()
-		case ethash.ModePoissonFake:
-			log.Warn("Ethash used in fake Poisson mode")
-			engine = ethash.NewPoissonFaker()
+		switch xephashConfig.PowMode {
+		case xephash.ModeFake:
+			log.Warn("Xephash used in fake mode")
+			engine = xephash.NewFaker()
+		case xephash.ModeTest:
+			log.Warn("Xephash used in test mode")
+			engine = xephash.NewTester(nil, noverify)
+		case xephash.ModeShared:
+			log.Warn("Xephash used in shared mode")
+			engine = xephash.NewShared()
+		case xephash.ModePoissonFake:
+			log.Warn("Xephash used in fake Poisson mode")
+			engine = xephash.NewPoissonFaker()
 		default:
-			engine = ethash.New(ethash.Config{
-				PowMode:          ethashConfig.PowMode,
-				CacheDir:         stack.ResolvePath(ethashConfig.CacheDir),
-				CachesInMem:      ethashConfig.CachesInMem,
-				CachesOnDisk:     ethashConfig.CachesOnDisk,
-				CachesLockMmap:   ethashConfig.CachesLockMmap,
-				DatasetDir:       ethashConfig.DatasetDir,
-				DatasetsInMem:    ethashConfig.DatasetsInMem,
-				DatasetsOnDisk:   ethashConfig.DatasetsOnDisk,
-				DatasetsLockMmap: ethashConfig.DatasetsLockMmap,
-				NotifyFull:       ethashConfig.NotifyFull,
-				ECIP1099Block:    ethashConfig.ECIP1099Block,
+			engine = xephash.New(xephash.Config{
+				PowMode:          xephashConfig.PowMode,
+				CacheDir:         stack.ResolvePath(xephashConfig.CacheDir),
+				CachesInMem:      xephashConfig.CachesInMem,
+				CachesOnDisk:     xephashConfig.CachesOnDisk,
+				CachesLockMmap:   xephashConfig.CachesLockMmap,
+				DatasetDir:       xephashConfig.DatasetDir,
+				DatasetsInMem:    xephashConfig.DatasetsInMem,
+				DatasetsOnDisk:   xephashConfig.DatasetsOnDisk,
+				DatasetsLockMmap: xephashConfig.DatasetsLockMmap,
+				NotifyFull:       xephashConfig.NotifyFull,
+				ECIP1099Block:    xephashConfig.ECIP1099Block,
 			}, notify, noverify)
-			engine.(*ethash.Ethash).SetThreads(-1) // Disable CPU mining
+			engine.(*xephash.Xephash).SetThreads(-1) // Disable CPU mining
 		}
 	}
 

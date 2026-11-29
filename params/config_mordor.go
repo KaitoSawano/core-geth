@@ -30,7 +30,7 @@ var (
 		NetworkID:                 7,
 		ChainID:                   big.NewInt(63),
 		SupportedProtocolVersions: vars.DefaultProtocolVersions,
-		Ethash:                    new(ctypes.EthashConfig),
+		Xephash:                    new(ctypes.XephashConfig),
 
 		EIP2FBlock: big.NewInt(0),
 		EIP7FBlock: big.NewInt(0),

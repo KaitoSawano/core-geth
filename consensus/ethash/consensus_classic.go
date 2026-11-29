@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Lesser General Public License
 // along with the multi-geth library. If not, see <http://www.gnu.org/licenses/>.
-package ethash
+package xephash
 
 import (
 	"math/big"
@@ -24,10 +24,10 @@ import (
 func ecip1010Explosion(config ctypes.ChainConfigurator, next *big.Int, exPeriodRef *big.Int) {
 	// https://github.com/ethereumproject/ECIPs/blob/master/ECIPs/ECIP-1010.md
 
-	if next.Uint64() < *config.GetEthashECIP1010ContinueTransition() {
-		exPeriodRef.SetUint64(*config.GetEthashECIP1010PauseTransition())
+	if next.Uint64() < *config.GetXephashECIP1010ContinueTransition() {
+		exPeriodRef.SetUint64(*config.GetXephashECIP1010PauseTransition())
 	} else {
-		length := new(big.Int).SetUint64(*config.GetEthashECIP1010ContinueTransition() - *config.GetEthashECIP1010PauseTransition())
+		length := new(big.Int).SetUint64(*config.GetXephashECIP1010ContinueTransition() - *config.GetXephashECIP1010PauseTransition())
 		exPeriodRef.Sub(exPeriodRef, length)
 	}
 }

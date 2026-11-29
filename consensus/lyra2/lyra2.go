@@ -147,8 +147,8 @@ func (lyra2 *Lyra2) SetThreads(threads int) {
 	defer lyra2.lock.Unlock()
 
 	/*// If we're running a shared PoW, set the thread count on that instead
-	  if ethash.shared != nil {
-	      ethash.shared.SetThreads(threads)
+	  if xephash.shared != nil {
+	      xephash.shared.SetThreads(threads)
 	      return
 	  }*/
 	// Update the threads and ping any running seal to pull in any changes

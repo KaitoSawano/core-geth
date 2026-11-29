@@ -936,61 +936,61 @@ func (g *Genesis) SetDevMode(devMode bool) error {
 	return g.Config.SetDevMode(devMode)
 }
 
-func (g *Genesis) GetEthashTerminalTotalDifficulty() *big.Int {
-	return g.Config.GetEthashTerminalTotalDifficulty()
+func (g *Genesis) GetXephashTerminalTotalDifficulty() *big.Int {
+	return g.Config.GetXephashTerminalTotalDifficulty()
 }
 
-func (g *Genesis) SetEthashTerminalTotalDifficulty(n *big.Int) error {
-	return g.Config.SetEthashTerminalTotalDifficulty(n)
+func (g *Genesis) SetXephashTerminalTotalDifficulty(n *big.Int) error {
+	return g.Config.SetXephashTerminalTotalDifficulty(n)
 }
 
-func (g *Genesis) GetEthashTerminalTotalDifficultyPassed() bool {
-	return g.Config.GetEthashTerminalTotalDifficultyPassed()
+func (g *Genesis) GetXephashTerminalTotalDifficultyPassed() bool {
+	return g.Config.GetXephashTerminalTotalDifficultyPassed()
 }
 
-func (g *Genesis) SetEthashTerminalTotalDifficultyPassed(t bool) error {
-	return g.Config.SetEthashTerminalTotalDifficultyPassed(t)
+func (g *Genesis) SetXephashTerminalTotalDifficultyPassed(t bool) error {
+	return g.Config.SetXephashTerminalTotalDifficultyPassed(t)
 }
 
 // IsTerminalPoWBlock returns whether the given block is the last block of PoW stage.
 func (g *Genesis) IsTerminalPoWBlock(parentTotalDiff *big.Int, totalDiff *big.Int) bool {
-	terminalTotalDifficulty := g.Config.GetEthashTerminalTotalDifficulty()
+	terminalTotalDifficulty := g.Config.GetXephashTerminalTotalDifficulty()
 	if terminalTotalDifficulty == nil {
 		return false
 	}
 	return parentTotalDiff.Cmp(terminalTotalDifficulty) < 0 && totalDiff.Cmp(terminalTotalDifficulty) >= 0
 }
 
-func (g *Genesis) GetEthashMinimumDifficulty() *big.Int {
-	return g.Config.GetEthashMinimumDifficulty()
+func (g *Genesis) GetXephashMinimumDifficulty() *big.Int {
+	return g.Config.GetXephashMinimumDifficulty()
 }
 
-func (g *Genesis) SetEthashMinimumDifficulty(i *big.Int) error {
-	return g.Config.SetEthashMinimumDifficulty(i)
+func (g *Genesis) SetXephashMinimumDifficulty(i *big.Int) error {
+	return g.Config.SetXephashMinimumDifficulty(i)
 }
 
-func (g *Genesis) GetEthashDifficultyBoundDivisor() *big.Int {
-	return g.Config.GetEthashDifficultyBoundDivisor()
+func (g *Genesis) GetXephashDifficultyBoundDivisor() *big.Int {
+	return g.Config.GetXephashDifficultyBoundDivisor()
 }
 
-func (g *Genesis) SetEthashDifficultyBoundDivisor(i *big.Int) error {
-	return g.Config.SetEthashDifficultyBoundDivisor(i)
+func (g *Genesis) SetXephashDifficultyBoundDivisor(i *big.Int) error {
+	return g.Config.SetXephashDifficultyBoundDivisor(i)
 }
 
-func (g *Genesis) GetEthashDurationLimit() *big.Int {
-	return g.Config.GetEthashDurationLimit()
+func (g *Genesis) GetXephashDurationLimit() *big.Int {
+	return g.Config.GetXephashDurationLimit()
 }
 
-func (g *Genesis) SetEthashDurationLimit(i *big.Int) error {
-	return g.Config.SetEthashDurationLimit(i)
+func (g *Genesis) SetXephashDurationLimit(i *big.Int) error {
+	return g.Config.SetXephashDurationLimit(i)
 }
 
-func (g *Genesis) GetEthashHomesteadTransition() *uint64 {
-	return g.Config.GetEthashHomesteadTransition()
+func (g *Genesis) GetXephashHomesteadTransition() *uint64 {
+	return g.Config.GetXephashHomesteadTransition()
 }
 
-func (g *Genesis) SetEthashHomesteadTransition(n *uint64) error {
-	return g.Config.SetEthashHomesteadTransition(n)
+func (g *Genesis) SetXephashHomesteadTransition(n *uint64) error {
+	return g.Config.SetXephashHomesteadTransition(n)
 }
 
 func (g *Genesis) GetEIP2Transition() *uint64 {
@@ -1001,132 +1001,132 @@ func (g *Genesis) SetEIP2Transition(n *uint64) error {
 	return g.Config.SetEIP2Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP779Transition() *uint64 {
-	return g.Config.GetEthashEIP779Transition()
+func (g *Genesis) GetXephashEIP779Transition() *uint64 {
+	return g.Config.GetXephashEIP779Transition()
 }
 
-func (g *Genesis) SetEthashEIP779Transition(n *uint64) error {
-	return g.Config.SetEthashEIP779Transition(n)
+func (g *Genesis) SetXephashEIP779Transition(n *uint64) error {
+	return g.Config.SetXephashEIP779Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP649Transition() *uint64 {
-	return g.Config.GetEthashEIP649Transition()
+func (g *Genesis) GetXephashEIP649Transition() *uint64 {
+	return g.Config.GetXephashEIP649Transition()
 }
 
-func (g *Genesis) SetEthashEIP649Transition(n *uint64) error {
-	return g.Config.SetEthashEIP649Transition(n)
+func (g *Genesis) SetXephashEIP649Transition(n *uint64) error {
+	return g.Config.SetXephashEIP649Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP1234Transition() *uint64 {
-	return g.Config.GetEthashEIP1234Transition()
+func (g *Genesis) GetXephashEIP1234Transition() *uint64 {
+	return g.Config.GetXephashEIP1234Transition()
 }
 
-func (g *Genesis) SetEthashEIP1234Transition(n *uint64) error {
-	return g.Config.SetEthashEIP1234Transition(n)
+func (g *Genesis) SetXephashEIP1234Transition(n *uint64) error {
+	return g.Config.SetXephashEIP1234Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP2384Transition() *uint64 {
-	return g.Config.GetEthashEIP2384Transition()
+func (g *Genesis) GetXephashEIP2384Transition() *uint64 {
+	return g.Config.GetXephashEIP2384Transition()
 }
 
-func (g *Genesis) SetEthashEIP2384Transition(n *uint64) error {
-	return g.Config.SetEthashEIP2384Transition(n)
+func (g *Genesis) SetXephashEIP2384Transition(n *uint64) error {
+	return g.Config.SetXephashEIP2384Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP3554Transition() *uint64 {
-	return g.Config.GetEthashEIP3554Transition()
+func (g *Genesis) GetXephashEIP3554Transition() *uint64 {
+	return g.Config.GetXephashEIP3554Transition()
 }
 
-func (g *Genesis) SetEthashEIP3554Transition(n *uint64) error {
-	return g.Config.SetEthashEIP3554Transition(n)
+func (g *Genesis) SetXephashEIP3554Transition(n *uint64) error {
+	return g.Config.SetXephashEIP3554Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP4345Transition() *uint64 {
-	return g.Config.GetEthashEIP4345Transition()
+func (g *Genesis) GetXephashEIP4345Transition() *uint64 {
+	return g.Config.GetXephashEIP4345Transition()
 }
 
-func (g *Genesis) SetEthashEIP4345Transition(n *uint64) error {
-	return g.Config.SetEthashEIP4345Transition(n)
+func (g *Genesis) SetXephashEIP4345Transition(n *uint64) error {
+	return g.Config.SetXephashEIP4345Transition(n)
 }
 
-func (g *Genesis) GetEthashEIP5133Transition() *uint64 {
-	return g.Config.GetEthashEIP5133Transition()
+func (g *Genesis) GetXephashEIP5133Transition() *uint64 {
+	return g.Config.GetXephashEIP5133Transition()
 }
 
-func (g *Genesis) SetEthashEIP5133Transition(n *uint64) error {
-	return g.Config.SetEthashEIP5133Transition(n)
+func (g *Genesis) SetXephashEIP5133Transition(n *uint64) error {
+	return g.Config.SetXephashEIP5133Transition(n)
 }
 
-func (g *Genesis) GetEthashECIP1010PauseTransition() *uint64 {
-	return g.Config.GetEthashECIP1010PauseTransition()
+func (g *Genesis) GetXephashECIP1010PauseTransition() *uint64 {
+	return g.Config.GetXephashECIP1010PauseTransition()
 }
 
-func (g *Genesis) SetEthashECIP1010PauseTransition(n *uint64) error {
-	return g.Config.SetEthashECIP1010PauseTransition(n)
+func (g *Genesis) SetXephashECIP1010PauseTransition(n *uint64) error {
+	return g.Config.SetXephashECIP1010PauseTransition(n)
 }
 
-func (g *Genesis) GetEthashECIP1010ContinueTransition() *uint64 {
-	return g.Config.GetEthashECIP1010ContinueTransition()
+func (g *Genesis) GetXephashECIP1010ContinueTransition() *uint64 {
+	return g.Config.GetXephashECIP1010ContinueTransition()
 }
 
-func (g *Genesis) SetEthashECIP1010ContinueTransition(n *uint64) error {
-	return g.Config.SetEthashECIP1010ContinueTransition(n)
+func (g *Genesis) SetXephashECIP1010ContinueTransition(n *uint64) error {
+	return g.Config.SetXephashECIP1010ContinueTransition(n)
 }
 
-func (g *Genesis) GetEthashECIP1017Transition() *uint64 {
-	return g.Config.GetEthashECIP1017Transition()
+func (g *Genesis) GetXephashECIP1017Transition() *uint64 {
+	return g.Config.GetXephashECIP1017Transition()
 }
 
-func (g *Genesis) SetEthashECIP1017Transition(n *uint64) error {
-	return g.Config.SetEthashECIP1017Transition(n)
+func (g *Genesis) SetXephashECIP1017Transition(n *uint64) error {
+	return g.Config.SetXephashECIP1017Transition(n)
 }
 
-func (g *Genesis) GetEthashECIP1017EraRounds() *uint64 {
-	return g.Config.GetEthashECIP1017EraRounds()
+func (g *Genesis) GetXephashECIP1017EraRounds() *uint64 {
+	return g.Config.GetXephashECIP1017EraRounds()
 }
 
-func (g *Genesis) SetEthashECIP1017EraRounds(n *uint64) error {
-	return g.Config.SetEthashECIP1017EraRounds(n)
+func (g *Genesis) SetXephashECIP1017EraRounds(n *uint64) error {
+	return g.Config.SetXephashECIP1017EraRounds(n)
 }
 
-func (g *Genesis) GetEthashEIP100BTransition() *uint64 {
-	return g.Config.GetEthashEIP100BTransition()
+func (g *Genesis) GetXephashEIP100BTransition() *uint64 {
+	return g.Config.GetXephashEIP100BTransition()
 }
 
-func (g *Genesis) SetEthashEIP100BTransition(n *uint64) error {
-	return g.Config.SetEthashEIP100BTransition(n)
+func (g *Genesis) SetXephashEIP100BTransition(n *uint64) error {
+	return g.Config.SetXephashEIP100BTransition(n)
 }
 
-func (g *Genesis) GetEthashECIP1041Transition() *uint64 {
-	return g.Config.GetEthashECIP1041Transition()
+func (g *Genesis) GetXephashECIP1041Transition() *uint64 {
+	return g.Config.GetXephashECIP1041Transition()
 }
 
-func (g *Genesis) SetEthashECIP1041Transition(n *uint64) error {
-	return g.Config.SetEthashECIP1041Transition(n)
+func (g *Genesis) SetXephashECIP1041Transition(n *uint64) error {
+	return g.Config.SetXephashECIP1041Transition(n)
 }
 
-func (g *Genesis) GetEthashECIP1099Transition() *uint64 {
-	return g.Config.GetEthashECIP1099Transition()
+func (g *Genesis) GetXephashECIP1099Transition() *uint64 {
+	return g.Config.GetXephashECIP1099Transition()
 }
 
-func (g *Genesis) SetEthashECIP1099Transition(n *uint64) error {
-	return g.Config.SetEthashECIP1099Transition(n)
+func (g *Genesis) SetXephashECIP1099Transition(n *uint64) error {
+	return g.Config.SetXephashECIP1099Transition(n)
 }
 
-func (g *Genesis) GetEthashDifficultyBombDelaySchedule() ctypes.Uint64Uint256MapEncodesHex {
-	return g.Config.GetEthashDifficultyBombDelaySchedule()
+func (g *Genesis) GetXephashDifficultyBombDelaySchedule() ctypes.Uint64Uint256MapEncodesHex {
+	return g.Config.GetXephashDifficultyBombDelaySchedule()
 }
 
-func (g *Genesis) SetEthashDifficultyBombDelaySchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
-	return g.Config.SetEthashDifficultyBombDelaySchedule(m)
+func (g *Genesis) SetXephashDifficultyBombDelaySchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
+	return g.Config.SetXephashDifficultyBombDelaySchedule(m)
 }
 
-func (g *Genesis) GetEthashBlockRewardSchedule() ctypes.Uint64Uint256MapEncodesHex {
-	return g.Config.GetEthashBlockRewardSchedule()
+func (g *Genesis) GetXephashBlockRewardSchedule() ctypes.Uint64Uint256MapEncodesHex {
+	return g.Config.GetXephashBlockRewardSchedule()
 }
 
-func (g *Genesis) SetEthashBlockRewardSchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
-	return g.Config.SetEthashBlockRewardSchedule(m)
+func (g *Genesis) SetXephashBlockRewardSchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
+	return g.Config.SetXephashBlockRewardSchedule(m)
 }
 
 func (g *Genesis) GetCliquePeriod() uint64 {

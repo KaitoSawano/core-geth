@@ -38,7 +38,7 @@ func TestConstantinopleEquivalence(t *testing.T) {
 	}
 	// This test's config will set Byz delay (3m) at 0, and Const delay (5m) at 0.
 	// This check ensures that 5m delay being greater than 3m takes precedence at simultaneous blocks.
-	if pspec.GetEthashDifficultyBombDelaySchedule()[*conf.GetEthashEIP1234Transition()].Cmp(vars.EIP1234DifficultyBombDelay) != 0 {
+	if pspec.GetXephashDifficultyBombDelaySchedule()[*conf.GetXephashEIP1234Transition()].Cmp(vars.EIP1234DifficultyBombDelay) != 0 {
 		t.Error("bad")
 	}
 }
@@ -59,7 +59,7 @@ func TestEquivalent_Features(t *testing.T) {
 		log.Println(name)
 
 		if oconf.GetConsensusEngineType().IsUnknown() {
-			oconf.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Ethash)
+			oconf.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Xephash)
 		}
 
 		mustValidate(oconf)
@@ -89,14 +89,14 @@ func TestEquivalent_Features(t *testing.T) {
 			t.Log("o", oconf.GetConsensusEngineType())
 			t.Log("m", mg.GetConsensusEngineType())
 
-			t.Log("o 649", nicelog(oconf.GetEthashEIP649Transition()))
-			t.Log("m 649", nicelog(mg.GetEthashEIP649Transition()))
-			t.Log("o 1234", nicelog(oconf.GetEthashEIP1234Transition()))
-			t.Log("m 1234", nicelog(mg.GetEthashEIP1234Transition()))
+			t.Log("o 649", nicelog(oconf.GetXephashEIP649Transition()))
+			t.Log("m 649", nicelog(mg.GetXephashEIP649Transition()))
+			t.Log("o 1234", nicelog(oconf.GetXephashEIP1234Transition()))
+			t.Log("m 1234", nicelog(mg.GetXephashEIP1234Transition()))
 
-			t.Log(mg.GetEthashBlockRewardSchedule())
+			t.Log(mg.GetXephashBlockRewardSchedule())
 
-			if v := oconf.GetEthashEIP649Transition(); v != nil {
+			if v := oconf.GetXephashEIP649Transition(); v != nil {
 				t.Log(name, "649T", *v)
 			} else {
 				t.Log(name, "649T", v)

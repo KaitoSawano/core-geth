@@ -31,7 +31,7 @@ var (
 	// ClassicChainConfig is the chain parameters to run a node on the Classic main network.
 	ClassicChainConfig = &coregeth.CoreGethChainConfig{
 		NetworkID:                 1,
-		Ethash:                    new(ctypes.EthashConfig),
+		Xephash:                    new(ctypes.XephashConfig),
 		ChainID:                   big.NewInt(61),
 		SupportedProtocolVersions: vars.DefaultProtocolVersions,
 
@@ -116,7 +116,7 @@ var (
 
 	MessNetConfig = &coregeth.CoreGethChainConfig{
 		NetworkID:                 1,
-		Ethash:                    new(ctypes.EthashConfig),
+		Xephash:                    new(ctypes.XephashConfig),
 		ChainID:                   big.NewInt(6161),
 		SupportedProtocolVersions: vars.DefaultProtocolVersions,
 

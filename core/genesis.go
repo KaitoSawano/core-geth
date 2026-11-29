@@ -93,7 +93,7 @@ func SetupGenesisBlock(db ethdb.Database, triedb *triedb.Database, genesis *gene
 
 func SetupGenesisBlockWithOverride(db ethdb.Database, triedb *triedb.Database, genesis *genesisT.Genesis, overrides *ChainOverrides) (ctypes.ChainConfigurator, common.Hash, error) {
 	if genesis != nil && confp.IsEmpty(genesis.Config) {
-		return params.AllEthashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
+		return params.AllXephashProtocolChanges, common.Hash{}, genesisT.ErrGenesisNoConfig
 	}
 
 	applyOverrides := func(config ctypes.ChainConfigurator) {
@@ -267,7 +267,7 @@ func LoadCliqueConfig(db ethdb.Database, genesis *genesisT.Genesis) (*ctypes.Cli
 	}
 	// There is no stored chain config and no new config provided,
 	// In this case the default chain config(mainnet) will be used,
-	// namely ethash is the specified consensus engine, return nil.
+	// namely xephash is the specified consensus engine, return nil.
 	return nil, nil
 }
 
@@ -322,7 +322,7 @@ func configOrDefault(g *genesisT.Genesis, ghash common.Hash) ctypes.ChainConfigu
 	case ghash == params.MintMeGenesisHash:
 		return params.MintMeChainConfig
 	default:
-		return params.AllEthashProtocolChanges
+		return params.AllXephashProtocolChanges
 	}
 }
 
@@ -529,7 +529,7 @@ func CommitGenesis(g *genesisT.Genesis, db ethdb.Database, triedb *triedb.Databa
 	}
 	config := g.Config
 	if config == nil {
-		config = params.AllEthashProtocolChanges
+		config = params.AllXephashProtocolChanges
 	}
 
 	// Upstream omission:

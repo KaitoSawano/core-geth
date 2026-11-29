@@ -179,7 +179,7 @@ func init() {
 		log.Println("converting Istanbul config to Clique consensus engine")
 
 		for _, c := range Forks {
-			if c.GetConsensusEngineType().IsEthash() {
+			if c.GetConsensusEngineType().IsXephash() {
 				err := c.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Clique)
 				if err != nil {
 					log.Fatal(err)
@@ -193,7 +193,7 @@ func init() {
 					log.Fatal(err)
 				}
 			} else if c.GetConsensusEngineType().IsClique() {
-				err := c.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Ethash)
+				err := c.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Xephash)
 				if err != nil {
 					log.Fatal(err)
 				}

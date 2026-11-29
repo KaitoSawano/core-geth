@@ -11,7 +11,7 @@ import (
 // nolint:unused
 var testConfig = &CoreGethChainConfig{
 	NetworkID:  1,
-	Ethash:     new(ctypes.EthashConfig),
+	Xephash:     new(ctypes.XephashConfig),
 	ChainID:    big.NewInt(61),
 	EIP2FBlock: big.NewInt(1150000),
 	EIP7FBlock: big.NewInt(1150000),

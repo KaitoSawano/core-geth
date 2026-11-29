@@ -19,7 +19,7 @@
     "cancunTime": 840,
     "terminalTotalDifficulty": 9454784,
     "terminalTotalDifficultyPassed": true,
-    "ethash": {}
+    "xephash": {}
   },
   "nonce": "0x0",
   "timestamp": "0x0",

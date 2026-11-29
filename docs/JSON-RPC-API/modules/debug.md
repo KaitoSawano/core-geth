@@ -4599,10 +4599,10 @@ func (api *DebugAPI) SeedHash(ctx context.Context, number uint64) (string, error
 	if block == nil {
 		return "", fmt.Errorf("block #%d not found", number)
 	}
-	ecip1099FBlock := api.b.ChainConfig().GetEthashECIP1099Transition()
-	epochLength := ethash.CalcEpochLength(number, ecip1099FBlock)
-	epoch := ethash.CalcEpoch(number, epochLength)
-	return fmt.Sprintf("%#x", ethash.SeedHash(epoch, epochLength)), nil
+	ecip1099FBlock := api.b.ChainConfig().GetXephashECIP1099Transition()
+	epochLength := xephash.CalcEpochLength(number, ecip1099FBlock)
+	epoch := xephash.CalcEpoch(number, epochLength)
+	return fmt.Sprintf("%#x", xephash.SeedHash(epoch, epochLength)), nil
 }// SeedHash retrieves the seed hash of a block.
 
 ```

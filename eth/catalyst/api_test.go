@@ -33,7 +33,7 @@ import (
 	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/consensus"
 	beaconConsensus "github.com/ethereum/go-ethereum/consensus/beacon"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
@@ -66,11 +66,11 @@ var (
 )
 
 func generateMergeChain(n int, merged bool) (*genesisT.Genesis, []*types.Block) {
-	config := *params.AllEthashProtocolChanges
-	engine := consensus.Engine(beaconConsensus.New(ethash.NewFaker()))
+	config := *params.AllXephashProtocolChanges
+	engine := consensus.Engine(beaconConsensus.New(xephash.NewFaker()))
 	if merged {
-		config.SetEthashTerminalTotalDifficulty(common.Big0)
-		config.SetEthashTerminalTotalDifficultyPassed(true)
+		config.SetXephashTerminalTotalDifficulty(common.Big0)
+		config.SetXephashTerminalTotalDifficultyPassed(true)
 		engine = beaconConsensus.NewFaker()
 	}
 	genesis := &genesisT.Genesis{
@@ -99,7 +99,7 @@ func generateMergeChain(n int, merged bool) (*genesisT.Genesis, []*types.Block) 
 		for _, b := range blocks {
 			totalDifficulty.Add(totalDifficulty, b.Difficulty())
 		}
-		config.SetEthashTerminalTotalDifficulty(totalDifficulty)
+		config.SetXephashTerminalTotalDifficulty(totalDifficulty)
 	}
 
 	return genesis, blocks
@@ -185,7 +185,7 @@ func TestSetHeadBeforeTotalDifficulty(t *testing.T) {
 func TestEth2PrepareAndGetPayload(t *testing.T) {
 	genesis, blocks := generateMergeChain(10, false)
 	// We need to properly set the terminal total difficulty
-	genesis.Config.SetEthashTerminalTotalDifficulty(new(big.Int).Sub(genesis.Config.GetEthashTerminalTotalDifficulty(), blocks[9].Difficulty()))
+	genesis.Config.SetXephashTerminalTotalDifficulty(new(big.Int).Sub(genesis.Config.GetXephashTerminalTotalDifficulty(), blocks[9].Difficulty()))
 	n, ethservice := startEthService(t, genesis, blocks[:9])
 	defer n.Close()
 
@@ -451,7 +451,7 @@ func startEthService(t *testing.T, genesis *genesisT.Genesis, blocks []*types.Bl
 		t.Fatal("can't create node:", err)
 	}
 
-	ethcfg := &ethconfig.Config{Genesis: genesis, Ethash: ethash.Config{PowMode: ethash.ModeFake}, SyncMode: downloader.FullSync, TrieTimeout: time.Minute, TrieDirtyCache: 256, TrieCleanCache: 256}
+	ethcfg := &ethconfig.Config{Genesis: genesis, Xephash: xephash.Config{PowMode: xephash.ModeFake}, SyncMode: downloader.FullSync, TrieTimeout: time.Minute, TrieDirtyCache: 256, TrieCleanCache: 256}
 	ethservice, err := eth.New(n, ethcfg)
 	if err != nil {
 		t.Fatal("can't create eth service:", err)
@@ -544,7 +544,7 @@ func TestExchangeTransitionConfig(t *testing.T) {
 	}
 	// invalid terminal block hash
 	config = engine.TransitionConfigurationV1{
-		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetEthashTerminalTotalDifficulty()),
+		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetXephashTerminalTotalDifficulty()),
 		TerminalBlockHash:       common.Hash{1},
 		TerminalBlockNumber:     0,
 	}
@@ -553,7 +553,7 @@ func TestExchangeTransitionConfig(t *testing.T) {
 	}
 	// valid config
 	config = engine.TransitionConfigurationV1{
-		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetEthashTerminalTotalDifficulty()),
+		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetXephashTerminalTotalDifficulty()),
 		TerminalBlockHash:       common.Hash{},
 		TerminalBlockNumber:     0,
 	}
@@ -562,7 +562,7 @@ func TestExchangeTransitionConfig(t *testing.T) {
 	}
 	// valid config
 	config = engine.TransitionConfigurationV1{
-		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetEthashTerminalTotalDifficulty()),
+		TerminalTotalDifficulty: (*hexutil.Big)(genesis.Config.GetXephashTerminalTotalDifficulty()),
 		TerminalBlockHash:       preMergeBlocks[5].Hash(),
 		TerminalBlockNumber:     6,
 	}

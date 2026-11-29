@@ -75,7 +75,7 @@
       "eip3541FBlock": 5520000,
       "eip3529FBlock": 5520000,
       "disposalBlock": 0,
-      "ethash": {},
+      "xephash": {},
       "requireBlockHashes": {
           "840013": "0x2ceada2b191879b71a5bcf2241dd9bc50d6d953f1640e62f9c2cee941dc61c9d",
           "840014": "0x8ec29dd692c8985b82410817bac232fc82805b746538d17bc924624fe74a0fcf"

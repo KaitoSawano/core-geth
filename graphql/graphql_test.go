@@ -30,7 +30,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/consensus/beacon"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/core/vm"
@@ -67,7 +67,7 @@ func TestGraphQLBlockSerialization(t *testing.T) {
 	stack := createNode(t)
 	defer stack.Close()
 	genesis := &genesisT.Genesis{
-		Config:     params.AllEthashProtocolChanges,
+		Config:     params.AllXephashProtocolChanges,
 		GasLimit:   11500000,
 		Difficulty: big.NewInt(1048576),
 	}
@@ -188,7 +188,7 @@ func TestGraphQLBlockSerializationEIP2718(t *testing.T) {
 	stack := createNode(t)
 	defer stack.Close()
 	genesis := &genesisT.Genesis{
-		Config:     params.AllEthashProtocolChanges,
+		Config:     params.AllXephashProtocolChanges,
 		GasLimit:   11500000,
 		Difficulty: big.NewInt(1048576),
 		Alloc: genesisT.GenesisAlloc{
@@ -285,7 +285,7 @@ func TestGraphQLConcurrentResolvers(t *testing.T) {
 		dadStr  = "0x0000000000000000000000000000000000000dad"
 		dad     = common.HexToAddress(dadStr)
 		genesis = &genesisT.Genesis{
-			Config:     params.AllEthashProtocolChanges,
+			Config:     params.AllXephashProtocolChanges,
 			GasLimit:   11500000,
 			Difficulty: big.NewInt(1048576),
 			Alloc: genesisT.GenesisAlloc{
@@ -378,7 +378,7 @@ func TestWithdrawals(t *testing.T) {
 		addr   = crypto.PubkeyToAddress(key.PublicKey)
 
 		genesis = &genesisT.Genesis{
-			Config:     params.AllEthashProtocolChanges,
+			Config:     params.AllXephashProtocolChanges,
 			GasLimit:   11500000,
 			Difficulty: common.Big1,
 			Alloc: genesisT.GenesisAlloc{
@@ -449,8 +449,8 @@ func createNode(t *testing.T) *node.Node {
 func newGQLService(t *testing.T, stack *node.Node, shanghai bool, gspec *genesisT.Genesis, genBlocks int, genfunc func(i int, gen *core.BlockGen)) (*handler, []*types.Block) {
 	ethConf := &ethconfig.Config{
 		Genesis: gspec,
-		Ethash: ethash.Config{
-			PowMode: ethash.ModeFake,
+		Xephash: xephash.Config{
+			PowMode: xephash.ModeFake,
 		},
 		NetworkId:      1337,
 		TrieCleanCache: 5,
@@ -458,12 +458,12 @@ func newGQLService(t *testing.T, stack *node.Node, shanghai bool, gspec *genesis
 		TrieTimeout:    60 * time.Minute,
 		SnapshotCache:  5,
 	}
-	var engine consensus.Engine = ethash.NewFaker()
+	var engine consensus.Engine = xephash.NewFaker()
 	if shanghai {
 		engine = beacon.NewFaker()
 		chainCfg := gspec.Config
-		chainCfg.SetEthashTerminalTotalDifficultyPassed(true)
-		chainCfg.SetEthashTerminalTotalDifficulty(common.Big0)
+		chainCfg.SetXephashTerminalTotalDifficultyPassed(true)
+		chainCfg.SetXephashTerminalTotalDifficulty(common.Big0)
 		// GenerateChain will increment timestamps by 10.
 		// Shanghai upgrade at block 1.
 		shanghaiTime := uint64(5)
@@ -478,7 +478,7 @@ func newGQLService(t *testing.T, stack *node.Node, shanghai bool, gspec *genesis
 		t.Fatalf("could not create eth backend: %v", err)
 	}
 	// Create some blocks and import them
-	chain, _ := core.GenerateChain(params.AllEthashProtocolChanges, ethBackend.BlockChain().Genesis(),
+	chain, _ := core.GenerateChain(params.AllXephashProtocolChanges, ethBackend.BlockChain().Genesis(),
 		engine, ethBackend.ChainDb(), genBlocks, genfunc)
 	_, err = ethBackend.BlockChain().InsertChain(chain)
 	if err != nil {

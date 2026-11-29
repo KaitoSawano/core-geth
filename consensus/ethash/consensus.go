@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with the go-ethereum library. If not, see <http://www.gnu.org/licenses/>.
 
-package ethash
+package xephash
 
 import (
 	"bytes"
@@ -42,7 +42,7 @@ import (
 	"golang.org/x/crypto/sha3"
 )
 
-// Ethash proof-of-work protocol constants.
+// Xephash proof-of-work protocol constants.
 var (
 	maxUncles              = 2                // Maximum number of uncles allowed in a single block
 	allowedFutureBlockTime = 15 * time.Second // Max time from current time allowed for blocks, before they're considered future blocks
@@ -65,15 +65,15 @@ var (
 
 // Author implements consensus.Engine, returning the header's coinbase as the
 // proof-of-work verified author of the block.
-func (ethash *Ethash) Author(header *types.Header) (common.Address, error) {
+func (xephash *Xephash) Author(header *types.Header) (common.Address, error) {
 	return header.Coinbase, nil
 }
 
 // VerifyHeader checks whether a header conforms to the consensus rules of the
-// stock Ethereum ethash engine.
-func (ethash *Ethash) VerifyHeader(chain consensus.ChainHeaderReader, header *types.Header, seal bool) error {
+// stock Ethereum xephash engine.
+func (xephash *Xephash) VerifyHeader(chain consensus.ChainHeaderReader, header *types.Header, seal bool) error {
 	// If we're running a full engine faking, accept any input as valid
-	if ethash.config.PowMode == ModeFullFake {
+	if xephash.config.PowMode == ModeFullFake {
 		return nil
 	}
 	// Short circuit if the header is known, or its parent not
@@ -86,15 +86,15 @@ func (ethash *Ethash) VerifyHeader(chain consensus.ChainHeaderReader, header *ty
 		return consensus.ErrUnknownAncestor
 	}
 	// Sanity checks passed, do a proper verification
-	return ethash.verifyHeader(chain, header, parent, false, seal, time.Now().Unix())
+	return xephash.verifyHeader(chain, header, parent, false, seal, time.Now().Unix())
 }
 
 // VerifyHeaders is similar to VerifyHeader, but verifies a batch of headers
 // concurrently. The method returns a quit channel to abort the operations and
 // a results channel to retrieve the async verifications.
-func (ethash *Ethash) VerifyHeaders(chain consensus.ChainHeaderReader, headers []*types.Header, seals []bool) (chan<- struct{}, <-chan error) {
+func (xephash *Xephash) VerifyHeaders(chain consensus.ChainHeaderReader, headers []*types.Header, seals []bool) (chan<- struct{}, <-chan error) {
 	// If we're running a full engine faking, accept any input as valid
-	if ethash.config.PowMode == ModeFullFake || len(headers) == 0 {
+	if xephash.config.PowMode == ModeFullFake || len(headers) == 0 {
 		abort, results := make(chan struct{}), make(chan error, len(headers))
 		for i := 0; i < len(headers); i++ {
 			results <- nil
@@ -119,7 +119,7 @@ func (ethash *Ethash) VerifyHeaders(chain consensus.ChainHeaderReader, headers [
 	for i := 0; i < workers; i++ {
 		go func() {
 			for index := range inputs {
-				errors[index] = ethash.verifyHeaderWorker(chain, headers, seals, index, unixNow)
+				errors[index] = xephash.verifyHeaderWorker(chain, headers, seals, index, unixNow)
 				done <- index
 			}
 		}()
@@ -155,7 +155,7 @@ func (ethash *Ethash) VerifyHeaders(chain consensus.ChainHeaderReader, headers [
 	return abort, errorsOut
 }
 
-func (ethash *Ethash) verifyHeaderWorker(chain consensus.ChainHeaderReader, headers []*types.Header, seals []bool, index int, unixNow int64) error {
+func (xephash *Xephash) verifyHeaderWorker(chain consensus.ChainHeaderReader, headers []*types.Header, seals []bool, index int, unixNow int64) error {
 	var parent *types.Header
 	if index == 0 {
 		parent = chain.GetHeader(headers[0].ParentHash, headers[0].Number.Uint64()-1)
@@ -165,14 +165,14 @@ func (ethash *Ethash) verifyHeaderWorker(chain consensus.ChainHeaderReader, head
 	if parent == nil {
 		return consensus.ErrUnknownAncestor
 	}
-	return ethash.verifyHeader(chain, headers[index], parent, false, seals[index], unixNow)
+	return xephash.verifyHeader(chain, headers[index], parent, false, seals[index], unixNow)
 }
 
 // VerifyUncles verifies that the given block's uncles conform to the consensus
-// rules of the stock Ethereum ethash engine.
-func (ethash *Ethash) VerifyUncles(chain consensus.ChainReader, block *types.Block) error {
+// rules of the stock Ethereum xephash engine.
+func (xephash *Xephash) VerifyUncles(chain consensus.ChainReader, block *types.Block) error {
 	// If we're running a full engine faking, accept any input as valid
-	if ethash.config.PowMode == ModeFullFake {
+	if xephash.config.PowMode == ModeFullFake {
 		return nil
 	}
 	// Verify that there are at most 2 uncles included in this block
@@ -224,7 +224,7 @@ func (ethash *Ethash) VerifyUncles(chain consensus.ChainReader, block *types.Blo
 		if ancestors[uncle.ParentHash] == nil || uncle.ParentHash == block.ParentHash() {
 			return errDanglingUncle
 		}
-		if err := ethash.verifyHeader(chain, uncle, ancestors[uncle.ParentHash], true, true, time.Now().Unix()); err != nil {
+		if err := xephash.verifyHeader(chain, uncle, ancestors[uncle.ParentHash], true, true, time.Now().Unix()); err != nil {
 			return err
 		}
 	}
@@ -232,9 +232,9 @@ func (ethash *Ethash) VerifyUncles(chain consensus.ChainReader, block *types.Blo
 }
 
 // verifyHeader checks whether a header conforms to the consensus rules of the
-// stock Ethereum ethash engine.
+// stock Ethereum xephash engine.
 // See YP section 4.3.4. "Block Header Validity"
-func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool, unixNow int64) error {
+func (xephash *Xephash) verifyHeader(chain consensus.ChainHeaderReader, header, parent *types.Header, uncle bool, seal bool, unixNow int64) error {
 	// Ensure that the header's extra-data section is of a reasonable size (32)
 	if uint64(len(header.Extra)) > vars.MaximumExtraDataSize {
 		return fmt.Errorf("extra-data too long: %d > %d", len(header.Extra), vars.MaximumExtraDataSize)
@@ -250,7 +250,7 @@ func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, pa
 		return errOlderBlockTime
 	}
 	// Verify the block's difficulty based on its timestamp and parent's difficulty
-	expected := ethash.CalcDifficulty(chain, header.Time, parent)
+	expected := xephash.CalcDifficulty(chain, header.Time, parent)
 	if expected.Cmp(header.Difficulty) != 0 {
 		return fmt.Errorf("invalid difficulty: have %v, want %v", header.Difficulty, expected)
 	}
@@ -324,13 +324,13 @@ func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, pa
 	}
 
 	// // Add some fake checks for tests
-	// if ethash.fakeDelay != nil {
-	// 	time.Sleep(*ethash.fakeDelay)
+	// if xephash.fakeDelay != nil {
+	// 	time.Sleep(*xephash.fakeDelay)
 	// }
 
 	// Verify the engine specific seal securing the block
 	if seal {
-		if err := ethash.verifySeal(chain, header, false); err != nil {
+		if err := xephash.verifySeal(chain, header, false); err != nil {
 			return err
 		}
 	}
@@ -344,7 +344,7 @@ func (ethash *Ethash) verifyHeader(chain consensus.ChainHeaderReader, header, pa
 // CalcDifficulty is the difficulty adjustment algorithm. It returns
 // the difficulty that a new block should have when created at time
 // given the parent block's time and difficulty.
-func (ethash *Ethash) CalcDifficulty(chain consensus.ChainHeaderReader, time uint64, parent *types.Header) *big.Int {
+func (xephash *Xephash) CalcDifficulty(chain consensus.ChainHeaderReader, time uint64, parent *types.Header) *big.Int {
 	return CalcDifficulty(chain.Config(), time, parent)
 }
 
@@ -366,12 +366,12 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 	out := new(big.Int)
 
 	// TODO (meowbits): do we need this?
-	// if config.IsEnabled(config.GetEthashTerminalTotalDifficulty, next) {
+	// if config.IsEnabled(config.GetXephashTerminalTotalDifficulty, next) {
 	// 	return big.NewInt(1)
 	// }
 
 	// ADJUSTMENT algorithms
-	if config.IsEnabled(config.GetEthashEIP100BTransition, next) {
+	if config.IsEnabled(config.GetXephashEIP100BTransition, next) {
 		// https://github.com/ethereum/EIPs/issues/100
 		// algorithm:
 		// diff = (parent_diff +
@@ -417,7 +417,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 	// after adjustment and before bomb
 	out.Set(math.BigMax(out, vars.MinimumDifficulty))
 
-	if config.IsEnabled(config.GetEthashECIP1041Transition, next) {
+	if config.IsEnabled(config.GetXephashECIP1041Transition, next) {
 		return out
 	}
 
@@ -426,22 +426,22 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 	// exPeriodRef the explosion clause's reference point
 	exPeriodRef := new(big.Int).Add(parent.Number, big1)
 
-	if config.IsEnabled(config.GetEthashECIP1010PauseTransition, next) {
+	if config.IsEnabled(config.GetXephashECIP1010PauseTransition, next) {
 		ecip1010Explosion(config, next, exPeriodRef)
-	} else if len(config.GetEthashDifficultyBombDelaySchedule()) > 0 {
+	} else if len(config.GetXephashDifficultyBombDelaySchedule()) > 0 {
 		// This logic varies from the original fork-based logic (below) in that
 		// configured delay values are treated as compounding values (-2000000 + -3000000 = -5000000@constantinople)
 		// as opposed to hardcoded pre-compounded values (-5000000@constantinople).
 		// Thus the Sub-ing.
 		fakeBlockNumber := new(big.Int).Set(exPeriodRef)
-		for activated, dur := range config.GetEthashDifficultyBombDelaySchedule() {
+		for activated, dur := range config.GetXephashDifficultyBombDelaySchedule() {
 			if exPeriodRef.Cmp(big.NewInt(int64(activated))) < 0 {
 				continue
 			}
 			fakeBlockNumber.Sub(fakeBlockNumber, dur.ToBig())
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP5133Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP5133Transition, next) {
 		// calcDifficultyEip4345 is the difficulty adjustment algorithm as specified by EIP 4345.
 		// It offsets the bomb a total of 10.7M blocks.
 		fakeBlockNumber := new(big.Int)
@@ -450,7 +450,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 			fakeBlockNumber = fakeBlockNumber.Sub(parent.Number, delayWithOffset)
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP4345Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP4345Transition, next) {
 		// calcDifficultyEip4345 is the difficulty adjustment algorithm as specified by EIP 4345.
 		// It offsets the bomb a total of 10.7M blocks.
 		fakeBlockNumber := new(big.Int)
@@ -459,7 +459,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 			fakeBlockNumber = fakeBlockNumber.Sub(parent.Number, delayWithOffset)
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP3554Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP3554Transition, next) {
 		// calcDifficultyEIP3554 is the difficulty adjustment algorithm for London (December 2021).
 		// The calculation uses the Byzantium rules, but with bomb offset 9.7M.
 		fakeBlockNumber := new(big.Int)
@@ -468,7 +468,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 			fakeBlockNumber = fakeBlockNumber.Sub(parent.Number, delayWithOffset)
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP2384Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP2384Transition, next) {
 		// calcDifficultyEIP2384 is the difficulty adjustment algorithm for Muir Glacier.
 		// The calculation uses the Byzantium rules, but with bomb offset 9M.
 		fakeBlockNumber := new(big.Int)
@@ -477,7 +477,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 			fakeBlockNumber = fakeBlockNumber.Sub(parent.Number, delayWithOffset)
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP1234Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP1234Transition, next) {
 		// calcDifficultyEIP1234 is the difficulty adjustment algorithm for Constantinople.
 		// The calculation uses the Byzantium rules, but with bomb offset 5M.
 		// Specification EIP-1234: https://eips.ethereum.org/EIPS/eip-1234
@@ -492,7 +492,7 @@ func CalcDifficulty(config ctypes.ChainConfigurator, time uint64, parent *types.
 			fakeBlockNumber = fakeBlockNumber.Sub(parent.Number, delayWithOffset)
 		}
 		exPeriodRef.Set(fakeBlockNumber)
-	} else if config.IsEnabled(config.GetEthashEIP649Transition, next) {
+	} else if config.IsEnabled(config.GetXephashEIP649Transition, next) {
 		// The calculation uses the Byzantium rules, with bomb offset of 3M.
 		// Specification EIP-649: https://eips.ethereum.org/EIPS/eip-649
 		// Related meta-ish EIP-669: https://github.com/ethereum/EIPs/pull/669
@@ -539,20 +539,20 @@ var HomesteadDifficultyCalculator = CalcDifficultyHomesteadU256
 var DynamicDifficultyCalculator = MakeDifficultyCalculatorU256
 
 // verifySeal checks whether a block satisfies the PoW difficulty requirements,
-// either using the usual ethash cache for it, or alternatively using a full DAG
+// either using the usual xephash cache for it, or alternatively using a full DAG
 // to make remote mining fast.
-func (ethash *Ethash) verifySeal(chain consensus.ChainHeaderReader, header *types.Header, fulldag bool) error {
+func (xephash *Xephash) verifySeal(chain consensus.ChainHeaderReader, header *types.Header, fulldag bool) error {
 	// If we're running a fake PoW, accept any seal as valid
-	if ethash.config.PowMode == ModeFake || ethash.config.PowMode == ModePoissonFake || ethash.config.PowMode == ModeFullFake {
-		time.Sleep(ethash.fakeDelay)
-		if ethash.fakeFail == header.Number.Uint64() {
+	if xephash.config.PowMode == ModeFake || xephash.config.PowMode == ModePoissonFake || xephash.config.PowMode == ModeFullFake {
+		time.Sleep(xephash.fakeDelay)
+		if xephash.fakeFail == header.Number.Uint64() {
 			return errInvalidPoW
 		}
 		return nil
 	}
 	// If we're running a shared PoW, delegate verification to it
-	if ethash.shared != nil {
-		return ethash.shared.verifySeal(chain, header, fulldag)
+	if xephash.shared != nil {
+		return xephash.shared.verifySeal(chain, header, fulldag)
 	}
 	// Ensure that we have a valid difficulty for the block
 	if header.Difficulty.Sign() <= 0 {
@@ -565,11 +565,11 @@ func (ethash *Ethash) verifySeal(chain consensus.ChainHeaderReader, header *type
 		digest []byte
 		result []byte
 	)
-	// If fast-but-heavy PoW verification was requested, use an ethash dataset
+	// If fast-but-heavy PoW verification was requested, use an xephash dataset
 	if fulldag {
-		dataset := ethash.dataset(number, true)
+		dataset := xephash.dataset(number, true)
 		if dataset.generated() {
-			digest, result = hashimotoFull(dataset.dataset, ethash.SealHash(header).Bytes(), header.Nonce.Uint64())
+			digest, result = hashimotoFull(dataset.dataset, xephash.SealHash(header).Bytes(), header.Nonce.Uint64())
 
 			// Datasets are unmapped in a finalizer. Ensure that the dataset stays alive
 			// until after the call to hashimotoFull so it's not unmapped while being used.
@@ -579,16 +579,16 @@ func (ethash *Ethash) verifySeal(chain consensus.ChainHeaderReader, header *type
 			fulldag = false
 		}
 	}
-	// If slow-but-light PoW verification was requested (or DAG not yet ready), use an ethash cache
+	// If slow-but-light PoW verification was requested (or DAG not yet ready), use an xephash cache
 	if !fulldag {
-		cache := ethash.cache(number)
-		epochLength := calcEpochLength(number, ethash.config.ECIP1099Block)
+		cache := xephash.cache(number)
+		epochLength := calcEpochLength(number, xephash.config.ECIP1099Block)
 		epoch := calcEpoch(number, epochLength)
 		size := datasetSize(epoch)
-		if ethash.config.PowMode == ModeTest {
+		if xephash.config.PowMode == ModeTest {
 			size = 32 * 1024
 		}
-		digest, result = hashimotoLight(size, cache.cache, ethash.SealHash(header).Bytes(), header.Nonce.Uint64())
+		digest, result = hashimotoLight(size, cache.cache, xephash.SealHash(header).Bytes(), header.Nonce.Uint64())
 
 		// Caches are unmapped in a finalizer. Ensure that the cache stays alive
 		// until after the call to hashimotoLight so it's not unmapped while being used.
@@ -606,30 +606,30 @@ func (ethash *Ethash) verifySeal(chain consensus.ChainHeaderReader, header *type
 }
 
 // Prepare implements consensus.Engine, initializing the difficulty field of a
-// header to conform to the ethash protocol. The changes are done inline.
-func (ethash *Ethash) Prepare(chain consensus.ChainHeaderReader, header *types.Header) error {
+// header to conform to the xephash protocol. The changes are done inline.
+func (xephash *Xephash) Prepare(chain consensus.ChainHeaderReader, header *types.Header) error {
 	parent := chain.GetHeader(header.ParentHash, header.Number.Uint64()-1)
 	if parent == nil {
 		return consensus.ErrUnknownAncestor
 	}
-	header.Difficulty = ethash.CalcDifficulty(chain, header.Time, parent)
+	header.Difficulty = xephash.CalcDifficulty(chain, header.Time, parent)
 	return nil
 }
 
 // Finalize implements consensus.Engine, accumulating the block and uncle rewards.
-func (ethash *Ethash) Finalize(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, withdrawals []*types.Withdrawal) {
+func (xephash *Xephash) Finalize(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, withdrawals []*types.Withdrawal) {
 	// Accumulate any block and uncle rewards and commit the final state root
 	mutations.AccumulateRewards(chain.Config(), state, header, uncles)
 }
 
 // FinalizeAndAssemble implements consensus.Engine, accumulating the block and
 // uncle rewards, setting the final state and assembling the block.
-func (ethash *Ethash) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, receipts []*types.Receipt, withdrawals []*types.Withdrawal) (*types.Block, error) {
+func (xephash *Xephash) FinalizeAndAssemble(chain consensus.ChainHeaderReader, header *types.Header, state *state.StateDB, txs []*types.Transaction, uncles []*types.Header, receipts []*types.Receipt, withdrawals []*types.Withdrawal) (*types.Block, error) {
 	if len(withdrawals) > 0 {
-		return nil, errors.New("ethash does not support withdrawals")
+		return nil, errors.New("xephash does not support withdrawals")
 	}
 	// Finalize block
-	ethash.Finalize(chain, header, state, txs, uncles, nil)
+	xephash.Finalize(chain, header, state, txs, uncles, nil)
 
 	// Assign the final state root to header.
 	header.Root = state.IntermediateRoot(chain.Config().IsEnabled(chain.Config().GetEIP161dTransition, header.Number))
@@ -639,7 +639,7 @@ func (ethash *Ethash) FinalizeAndAssemble(chain consensus.ChainHeaderReader, hea
 }
 
 // SealHash returns the hash of a block prior to it being sealed.
-func (ethash *Ethash) SealHash(header *types.Header) (hash common.Hash) {
+func (xephash *Xephash) SealHash(header *types.Header) (hash common.Hash) {
 	hasher := sha3.NewLegacyKeccak256()
 
 	enc := []interface{}{
@@ -661,16 +661,16 @@ func (ethash *Ethash) SealHash(header *types.Header) (hash common.Hash) {
 		enc = append(enc, header.BaseFee)
 	}
 	if header.WithdrawalsHash != nil {
-		panic("withdrawal hash set on ethash")
+		panic("withdrawal hash set on xephash")
 	}
 	if header.ExcessBlobGas != nil {
-		panic("excess blob gas set on ethash")
+		panic("excess blob gas set on xephash")
 	}
 	if header.BlobGasUsed != nil {
-		panic("blob gas used set on ethash")
+		panic("blob gas used set on xephash")
 	}
 	if header.ParentBeaconRoot != nil {
-		panic("parent beacon root set on ethash")
+		panic("parent beacon root set on xephash")
 	}
 	rlp.Encode(hasher, enc)
 	hasher.Sum(hash[:0])

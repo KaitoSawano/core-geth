@@ -28,7 +28,7 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/state"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -1984,9 +1984,9 @@ func testSetHeadWithScheme(t *testing.T, tt *rewindTest, snapshots bool, scheme 
 	var (
 		gspec = &genesisT.Genesis{
 			BaseFee: big.NewInt(vars.InitialBaseFee),
-			Config:  params.AllEthashProtocolChanges,
+			Config:  params.AllXephashProtocolChanges,
 		}
-		engine = ethash.NewFullFaker()
+		engine = xephash.NewFullFaker()
 		config = &CacheConfig{
 			TrieCleanLimit: 256,
 			TrieDirtyLimit: 256,

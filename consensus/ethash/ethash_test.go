@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with the go-ethereum library. If not, see <http://www.gnu.org/licenses/>.
 
-package ethash
+package xephash
 
 import (
 	"fmt"
@@ -38,7 +38,7 @@ func verboseLogging() {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})))
 }
 
-func TestEthashECIP1099UniqueSeedHashes(t *testing.T) {
+func TestXephashECIP1099UniqueSeedHashes(t *testing.T) {
 	// Use some "big" arbitrary multiple to make sure that simulate real life adequately.
 	testIterationMultiple := 6
 	ecip1099Block := uint64(epochLengthDefault * 3 * testIterationMultiple)
@@ -86,19 +86,19 @@ func TestEthashECIP1099UniqueSeedHashes(t *testing.T) {
 	}
 }
 
-func TestEthashCaches(t *testing.T) {
+func TestXephashCaches(t *testing.T) {
 	verboseLogging()
 
 	// Make a copy of the default config.
 	conf := Config{
-		CacheDir:         filepath.Join(os.TempDir(), "ethash-cache-test-cachedir"),
+		CacheDir:         filepath.Join(os.TempDir(), "xephash-cache-test-cachedir"),
 		CachesInMem:      2,
 		CachesOnDisk:     3,
 		CachesLockMmap:   false,
 		DatasetsInMem:    1,
 		DatasetsOnDisk:   2,
 		DatasetsLockMmap: false,
-		DatasetDir:       filepath.Join(os.TempDir(), "ethash-cache-test-datadir"),
+		DatasetDir:       filepath.Join(os.TempDir(), "xephash-cache-test-datadir"),
 		PowMode:          ModeNormal,
 	}
 
@@ -115,7 +115,7 @@ func TestEthashCaches(t *testing.T) {
 	ecip1099Block := uint64(epochLengthDefault * conf.CachesInMem * testIterationMultiple)
 	conf.ECIP1099Block = &ecip1099Block
 
-	// Construct our Ethash
+	// Construct our Xephash
 	e := New(conf, nil, false)
 
 	trialMax := ecip1099Block * uint64(testIterationMultiple) * 2
@@ -155,7 +155,7 @@ func TestEthashCaches(t *testing.T) {
 				trialMax, float64(n)/float64(trialMax)*100,
 			)
 
-			// ls -l /tmp/ethash-cache-test-cachedir
+			// ls -l /tmp/xephash-cache-test-cachedir
 			entries, _ := os.ReadDir(conf.CacheDir)
 			t.Log("cachedir", conf.CacheDir)
 			for _, entry := range entries {
@@ -177,19 +177,19 @@ func TestEthashCaches(t *testing.T) {
 	}
 }
 
-func TestEthashCacheFileEviction(t *testing.T) {
+func TestXephashCacheFileEviction(t *testing.T) {
 	verboseLogging()
 
 	// Make a copy of the default config.
 	conf := Config{
-		CacheDir:         filepath.Join(os.TempDir(), "ethash-cache-test-cachedir"),
+		CacheDir:         filepath.Join(os.TempDir(), "xephash-cache-test-cachedir"),
 		CachesInMem:      2,
 		CachesOnDisk:     3,
 		CachesLockMmap:   false,
 		DatasetsInMem:    1,
 		DatasetsOnDisk:   2,
 		DatasetsLockMmap: false,
-		DatasetDir:       filepath.Join(os.TempDir(), "ethash-cache-test-datadir"),
+		DatasetDir:       filepath.Join(os.TempDir(), "xephash-cache-test-datadir"),
 		PowMode:          ModeNormal,
 	}
 
@@ -206,7 +206,7 @@ func TestEthashCacheFileEviction(t *testing.T) {
 	ecip1099Block := uint64(epochLengthDefault * conf.CachesInMem * testIterationMultiple)
 	conf.ECIP1099Block = &ecip1099Block
 
-	// Construct our Ethash
+	// Construct our Xephash
 	e := New(conf, nil, false)
 
 	bn := uint64(12_345_678)
@@ -231,7 +231,7 @@ func TestEthashCacheFileEviction(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Print entries before ethash.cache method called.
+	// Print entries before xephash.cache method called.
 	entries, _ := os.ReadDir(conf.CacheDir)
 	for _, entry := range entries {
 		t.Logf(`  - %s`, entry.Name())
@@ -255,14 +255,14 @@ func TestEthashCacheFileEviction(t *testing.T) {
 
 // Tests caches get sets correct future
 func TestCachesGet(t *testing.T) {
-	ethashA := NewTester(nil, false)
-	defer ethashA.Close()
+	xephashA := NewTester(nil, false)
+	defer xephashA.Close()
 
-	ethashB := NewTester(nil, false)
-	defer ethashB.Close()
+	xephashB := NewTester(nil, false)
+	defer xephashB.Close()
 
-	ethashC := NewTester(nil, false)
-	defer ethashC.Close()
+	xephashC := NewTester(nil, false)
+	defer xephashC.Close()
 
 	var (
 		epoch             uint64 = 83
@@ -272,7 +272,7 @@ func TestCachesGet(t *testing.T) {
 		maxUint64         uint64 = math.MaxUint64
 	)
 	// test without ecip-1099 enabled
-	currentA, futureA := ethashA.caches.get(epoch, epochLengthDefault, &maxUint64)
+	currentA, futureA := xephashA.caches.get(epoch, epochLengthDefault, &maxUint64)
 	if currentA.epoch != epoch {
 		t.Errorf("cache: current epoch mismatch: have %d, want %d", currentA.epoch, epoch)
 	}
@@ -280,7 +280,7 @@ func TestCachesGet(t *testing.T) {
 		t.Errorf("cache: future epoch mismatch: have %d, want %d", futureA.epoch, nextEpochDefault)
 	}
 	// test activation boundary of ecip-1099
-	currentB, futureB := ethashB.caches.get(epoch, epochLengthDefault, &ecip1099Block)
+	currentB, futureB := xephashB.caches.get(epoch, epochLengthDefault, &ecip1099Block)
 	if currentB.epoch != epoch {
 		t.Errorf("cache: current epoch mismatch: have %d, want %d", currentB.epoch, epoch)
 	}
@@ -288,7 +288,7 @@ func TestCachesGet(t *testing.T) {
 		t.Errorf("cache: future epoch mismatch: have %d, want %d", futureB.epoch, nextEpochECIP1099)
 	}
 	// test post ecip-1099 activation
-	currentC, futureC := ethashC.caches.get(nextEpochECIP1099, epochLengthECIP1099, &ecip1099Block)
+	currentC, futureC := xephashC.caches.get(nextEpochECIP1099, epochLengthECIP1099, &ecip1099Block)
 	if currentC.epoch != nextEpochECIP1099 {
 		t.Errorf("cache: current epoch mismatch: have %d, want %d", currentC.epoch, nextEpochECIP1099)
 	}
@@ -297,15 +297,15 @@ func TestCachesGet(t *testing.T) {
 	}
 }
 
-// Tests that ethash works correctly in test mode.
+// Tests that xephash works correctly in test mode.
 func TestTestMode(t *testing.T) {
 	header := &types.Header{Number: big.NewInt(1), Difficulty: big.NewInt(100)}
 
-	ethash := NewTester(nil, false)
-	defer ethash.Close()
+	xephash := NewTester(nil, false)
+	defer xephash.Close()
 
 	results := make(chan *types.Block)
-	err := ethash.Seal(nil, types.NewBlockWithHeader(header), results, nil)
+	err := xephash.Seal(nil, types.NewBlockWithHeader(header), results, nil)
 	if err != nil {
 		t.Fatalf("failed to seal block: %v", err)
 	}
@@ -313,7 +313,7 @@ func TestTestMode(t *testing.T) {
 	case block := <-results:
 		header.Nonce = types.EncodeNonce(block.Nonce())
 		header.MixDigest = block.MixDigest()
-		if err := ethash.verifySeal(nil, header, false); err != nil {
+		if err := xephash.verifySeal(nil, header, false); err != nil {
 			t.Fatalf("unexpected verification error: %v", err)
 		}
 	case <-time.NewTimer(4 * time.Second).C:
@@ -326,7 +326,7 @@ func TestTestMode(t *testing.T) {
 func TestCacheFileEvict(t *testing.T) {
 	// TODO: t.TempDir fails to remove the directory on Windows
 	// \AppData\Local\Temp\1\TestCacheFileEvict2179435125\001\cache-R23-0000000000000000: Access is denied.
-	tmpdir, err := os.MkdirTemp("", "ethash-test")
+	tmpdir, err := os.MkdirTemp("", "xephash-test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -351,7 +351,7 @@ func TestCacheFileEvict(t *testing.T) {
 	wg.Wait()
 }
 
-func verifyTest(wg *sync.WaitGroup, e *Ethash, workerIndex, epochs int) {
+func verifyTest(wg *sync.WaitGroup, e *Xephash, workerIndex, epochs int) {
 	defer wg.Done()
 	const wiggle = 4 * epochLengthDefault
 	r := rand.New(rand.NewSource(int64(workerIndex)))
@@ -366,20 +366,20 @@ func verifyTest(wg *sync.WaitGroup, e *Ethash, workerIndex, epochs int) {
 }
 
 func TestRemoteSealer(t *testing.T) {
-	ethash := NewTester(nil, false)
-	defer ethash.Close()
+	xephash := NewTester(nil, false)
+	defer xephash.Close()
 
-	api := &API{ethash}
+	api := &API{xephash}
 	if _, err := api.GetWork(); err != errNoMiningWork {
 		t.Error("expect to return an error indicate there is no mining work")
 	}
 	header := &types.Header{Number: big.NewInt(1), Difficulty: big.NewInt(100)}
 	block := types.NewBlockWithHeader(header)
-	sealhash := ethash.SealHash(header)
+	sealhash := xephash.SealHash(header)
 
 	// Push new work.
 	results := make(chan *types.Block)
-	ethash.Seal(nil, block, results, nil)
+	xephash.Seal(nil, block, results, nil)
 
 	var (
 		work [4]string
@@ -395,8 +395,8 @@ func TestRemoteSealer(t *testing.T) {
 	// Push new block with same block number to replace the original one.
 	header = &types.Header{Number: big.NewInt(1), Difficulty: big.NewInt(1000)}
 	block = types.NewBlockWithHeader(header)
-	sealhash = ethash.SealHash(header)
-	ethash.Seal(nil, block, results, nil)
+	sealhash = xephash.SealHash(header)
+	xephash.Seal(nil, block, results, nil)
 
 	if work, err = api.GetWork(); err != nil || work[0] != sealhash.Hex() {
 		t.Error("expect to return the latest pushed work")
@@ -409,36 +409,36 @@ func TestHashrate(t *testing.T) {
 		expect   uint64
 		ids      = []common.Hash{common.HexToHash("a"), common.HexToHash("b"), common.HexToHash("c")}
 	)
-	ethash := NewTester(nil, false)
-	defer ethash.Close()
+	xephash := NewTester(nil, false)
+	defer xephash.Close()
 
-	if tot := ethash.Hashrate(); tot != 0 {
+	if tot := xephash.Hashrate(); tot != 0 {
 		t.Error("expect the result should be zero")
 	}
 
-	api := &API{ethash}
+	api := &API{xephash}
 	for i := 0; i < len(hashrate); i += 1 {
 		if res := api.SubmitHashrate(hashrate[i], ids[i]); !res {
 			t.Error("remote miner submit hashrate failed")
 		}
 		expect += uint64(hashrate[i])
 	}
-	if tot := ethash.Hashrate(); tot != float64(expect) {
+	if tot := xephash.Hashrate(); tot != float64(expect) {
 		t.Error("expect total hashrate should be same")
 	}
 }
 
 func TestClosedRemoteSealer(t *testing.T) {
-	ethash := NewTester(nil, false)
+	xephash := NewTester(nil, false)
 	time.Sleep(1 * time.Second) // ensure exit channel is listening
-	ethash.Close()
+	xephash.Close()
 
-	api := &API{ethash}
-	if _, err := api.GetWork(); err != errEthashStopped {
-		t.Error("expect to return an error to indicate ethash is stopped")
+	api := &API{xephash}
+	if _, err := api.GetWork(); err != errXephashStopped {
+		t.Error("expect to return an error to indicate xephash is stopped")
 	}
 
 	if res := api.SubmitHashrate(hexutil.Uint64(100), common.HexToHash("a")); res {
-		t.Error("expect to return false when submit hashrate to a stopped ethash")
+		t.Error("expect to return false when submit hashrate to a stopped xephash")
 	}
 }

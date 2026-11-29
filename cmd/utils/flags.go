@@ -40,7 +40,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/keystore"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/fdlimit"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/consensus/lyra2"
 
 	"github.com/ethereum/go-ethereum/core"
@@ -381,57 +381,57 @@ var (
 		Category: flags.LightCategory,
 	}
 
-	// Ethash settings
-	EthashCacheDirFlag = &flags.DirectoryFlag{
-		Name:     "ethash.cachedir",
-		Usage:    "Directory to store the ethash verification caches (default = inside the datadir)",
-		Category: flags.EthashCategory,
+	// Xephash settings
+	XephashCacheDirFlag = &flags.DirectoryFlag{
+		Name:     "xephash.cachedir",
+		Usage:    "Directory to store the xephash verification caches (default = inside the datadir)",
+		Category: flags.XephashCategory,
 	}
-	EthashCachesInMemoryFlag = &cli.IntFlag{
-		Name:     "ethash.cachesinmem",
-		Usage:    "Number of recent ethash caches to keep in memory (16MB each)",
-		Value:    ethconfig.Defaults.Ethash.CachesInMem,
-		Category: flags.EthashCategory,
+	XephashCachesInMemoryFlag = &cli.IntFlag{
+		Name:     "xephash.cachesinmem",
+		Usage:    "Number of recent xephash caches to keep in memory (16MB each)",
+		Value:    ethconfig.Defaults.Xephash.CachesInMem,
+		Category: flags.XephashCategory,
 	}
-	EthashCachesOnDiskFlag = &cli.IntFlag{
-		Name:     "ethash.cachesondisk",
-		Usage:    "Number of recent ethash caches to keep on disk (16MB each)",
-		Value:    ethconfig.Defaults.Ethash.CachesOnDisk,
-		Category: flags.EthashCategory,
+	XephashCachesOnDiskFlag = &cli.IntFlag{
+		Name:     "xephash.cachesondisk",
+		Usage:    "Number of recent xephash caches to keep on disk (16MB each)",
+		Value:    ethconfig.Defaults.Xephash.CachesOnDisk,
+		Category: flags.XephashCategory,
 	}
-	EthashCachesLockMmapFlag = &cli.BoolFlag{
-		Name:     "ethash.cacheslockmmap",
-		Usage:    "Lock memory maps of recent ethash caches",
-		Category: flags.EthashCategory,
+	XephashCachesLockMmapFlag = &cli.BoolFlag{
+		Name:     "xephash.cacheslockmmap",
+		Usage:    "Lock memory maps of recent xephash caches",
+		Category: flags.XephashCategory,
 	}
-	EthashDatasetDirFlag = &flags.DirectoryFlag{
-		Name:     "ethash.dagdir",
-		Usage:    "Directory to store the ethash mining DAGs",
-		Value:    flags.DirectoryString(ethconfig.Defaults.Ethash.DatasetDir),
-		Category: flags.EthashCategory,
+	XephashDatasetDirFlag = &flags.DirectoryFlag{
+		Name:     "xephash.dagdir",
+		Usage:    "Directory to store the xephash mining DAGs",
+		Value:    flags.DirectoryString(ethconfig.Defaults.Xephash.DatasetDir),
+		Category: flags.XephashCategory,
 	}
-	EthashDatasetsInMemoryFlag = &cli.IntFlag{
-		Name:     "ethash.dagsinmem",
-		Usage:    "Number of recent ethash mining DAGs to keep in memory (1+GB each)",
-		Value:    ethconfig.Defaults.Ethash.DatasetsInMem,
-		Category: flags.EthashCategory,
+	XephashDatasetsInMemoryFlag = &cli.IntFlag{
+		Name:     "xephash.dagsinmem",
+		Usage:    "Number of recent xephash mining DAGs to keep in memory (1+GB each)",
+		Value:    ethconfig.Defaults.Xephash.DatasetsInMem,
+		Category: flags.XephashCategory,
 	}
-	EthashDatasetsOnDiskFlag = &cli.IntFlag{
-		Name:     "ethash.dagsondisk",
-		Usage:    "Number of recent ethash mining DAGs to keep on disk (1+GB each)",
-		Value:    ethconfig.Defaults.Ethash.DatasetsOnDisk,
-		Category: flags.EthashCategory,
+	XephashDatasetsOnDiskFlag = &cli.IntFlag{
+		Name:     "xephash.dagsondisk",
+		Usage:    "Number of recent xephash mining DAGs to keep on disk (1+GB each)",
+		Value:    ethconfig.Defaults.Xephash.DatasetsOnDisk,
+		Category: flags.XephashCategory,
 	}
-	EthashDatasetsLockMmapFlag = &cli.BoolFlag{
-		Name:     "ethash.dagslockmmap",
-		Usage:    "Lock memory maps for recent ethash mining DAGs",
-		Category: flags.EthashCategory,
+	XephashDatasetsLockMmapFlag = &cli.BoolFlag{
+		Name:     "xephash.dagslockmmap",
+		Usage:    "Lock memory maps for recent xephash mining DAGs",
+		Category: flags.XephashCategory,
 	}
-	EthashEpochLengthFlag = &cli.Int64Flag{
+	XephashEpochLengthFlag = &cli.Int64Flag{
 		Name:     "epoch.length",
 		Usage:    "Sets epoch length for makecache & makedag commands",
 		Value:    30000,
-		Category: flags.EthashCategory,
+		Category: flags.XephashCategory,
 	}
 
 	// Transaction pool settings
@@ -1780,66 +1780,66 @@ func homeDir() string {
 	return ""
 }
 
-func setEthashDatasetDir(ctx *cli.Context, cfg *ethconfig.Config) {
+func setXephashDatasetDir(ctx *cli.Context, cfg *ethconfig.Config) {
 	switch {
-	case ctx.IsSet(EthashDatasetDirFlag.Name):
-		cfg.Ethash.DatasetDir = ctx.String(EthashDatasetDirFlag.Name)
+	case ctx.IsSet(XephashDatasetDirFlag.Name):
+		cfg.Xephash.DatasetDir = ctx.String(XephashDatasetDirFlag.Name)
 
-	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Ethash.DatasetDir == ethconfig.Defaults.Ethash.DatasetDir:
+	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Xephash.DatasetDir == ethconfig.Defaults.Xephash.DatasetDir:
 		// ECIP-1099 is set, use xephash dir for DAGs instead
 		home := homeDir()
 
 		if runtime.GOOS == "darwin" {
-			cfg.Ethash.DatasetDir = filepath.Join(home, "Library", "Xephash")
+			cfg.Xephash.DatasetDir = filepath.Join(home, "Library", "Xephash")
 		} else if runtime.GOOS == "windows" {
 			localappdata := os.Getenv("LOCALAPPDATA")
 			if localappdata != "" {
-				cfg.Ethash.DatasetDir = filepath.Join(localappdata, "Xephash")
+				cfg.Xephash.DatasetDir = filepath.Join(localappdata, "Xephash")
 			} else {
-				cfg.Ethash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
+				cfg.Xephash.DatasetDir = filepath.Join(home, "AppData", "Local", "Xephash")
 			}
 		} else {
-			cfg.Ethash.DatasetDir = filepath.Join(home, ".xephash")
+			cfg.Xephash.DatasetDir = filepath.Join(home, ".xephash")
 		}
 	}
 }
 
-func setEthashCacheDir(ctx *cli.Context, cfg *eth.Config) {
+func setXephashCacheDir(ctx *cli.Context, cfg *eth.Config) {
 	switch {
-	case ctx.IsSet(EthashCacheDirFlag.Name):
-		cfg.Ethash.CacheDir = ctx.String(EthashCacheDirFlag.Name)
+	case ctx.IsSet(XephashCacheDirFlag.Name):
+		cfg.Xephash.CacheDir = ctx.String(XephashCacheDirFlag.Name)
 
-	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Ethash.CacheDir == ethconfig.Defaults.Ethash.CacheDir:
+	case (ctx.Bool(ClassicFlag.Name) || ctx.Bool(MordorFlag.Name)) && cfg.Xephash.CacheDir == ethconfig.Defaults.Xephash.CacheDir:
 		// ECIP-1099 is set, use xephash dir for caches instead
-		cfg.Ethash.CacheDir = "xephash"
+		cfg.Xephash.CacheDir = "xephash"
 	}
 }
 
-func setEthash(ctx *cli.Context, cfg *eth.Config) {
+func setXephash(ctx *cli.Context, cfg *eth.Config) {
 	// ECIP-1099
-	setEthashCacheDir(ctx, cfg)
-	setEthashDatasetDir(ctx, cfg)
+	setXephashCacheDir(ctx, cfg)
+	setXephashDatasetDir(ctx, cfg)
 
 	if ctx.Bool(FakePoWPoissonFlag.Name) {
-		cfg.Ethash.PowMode = ethash.ModePoissonFake
+		cfg.Xephash.PowMode = xephash.ModePoissonFake
 	}
-	if ctx.IsSet(EthashCachesInMemoryFlag.Name) {
-		cfg.Ethash.CachesInMem = ctx.Int(EthashCachesInMemoryFlag.Name)
+	if ctx.IsSet(XephashCachesInMemoryFlag.Name) {
+		cfg.Xephash.CachesInMem = ctx.Int(XephashCachesInMemoryFlag.Name)
 	}
-	if ctx.IsSet(EthashCachesOnDiskFlag.Name) {
-		cfg.Ethash.CachesOnDisk = ctx.Int(EthashCachesOnDiskFlag.Name)
+	if ctx.IsSet(XephashCachesOnDiskFlag.Name) {
+		cfg.Xephash.CachesOnDisk = ctx.Int(XephashCachesOnDiskFlag.Name)
 	}
-	if ctx.IsSet(EthashCachesLockMmapFlag.Name) {
-		cfg.Ethash.CachesLockMmap = ctx.Bool(EthashCachesLockMmapFlag.Name)
+	if ctx.IsSet(XephashCachesLockMmapFlag.Name) {
+		cfg.Xephash.CachesLockMmap = ctx.Bool(XephashCachesLockMmapFlag.Name)
 	}
-	if ctx.IsSet(EthashDatasetsInMemoryFlag.Name) {
-		cfg.Ethash.DatasetsInMem = ctx.Int(EthashDatasetsInMemoryFlag.Name)
+	if ctx.IsSet(XephashDatasetsInMemoryFlag.Name) {
+		cfg.Xephash.DatasetsInMem = ctx.Int(XephashDatasetsInMemoryFlag.Name)
 	}
-	if ctx.IsSet(EthashDatasetsOnDiskFlag.Name) {
-		cfg.Ethash.DatasetsOnDisk = ctx.Int(EthashDatasetsOnDiskFlag.Name)
+	if ctx.IsSet(XephashDatasetsOnDiskFlag.Name) {
+		cfg.Xephash.DatasetsOnDisk = ctx.Int(XephashDatasetsOnDiskFlag.Name)
 	}
-	if ctx.IsSet(EthashDatasetsLockMmapFlag.Name) {
-		cfg.Ethash.DatasetsLockMmap = ctx.Bool(EthashDatasetsLockMmapFlag.Name)
+	if ctx.IsSet(XephashDatasetsLockMmapFlag.Name) {
+		cfg.Xephash.DatasetsLockMmap = ctx.Bool(XephashDatasetsLockMmapFlag.Name)
 	}
 }
 
@@ -1952,7 +1952,7 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 	setEtherbase(ctx, cfg)
 	setGPO(ctx, &cfg.GPO)
 	setTxPool(ctx, &cfg.TxPool)
-	setEthash(ctx, cfg)
+	setXephash(ctx, cfg)
 	setMiner(ctx, &cfg.Miner)
 	setRequiredBlocks(ctx, cfg)
 	setLes(ctx, cfg)
@@ -2247,13 +2247,13 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 				if err != nil {
 					Fatalf("Could not read genesis from database: %v", err)
 				}
-				if !genesis.Config.GetEthashTerminalTotalDifficultyPassed() {
+				if !genesis.Config.GetXephashTerminalTotalDifficultyPassed() {
 					Fatalf("Bad developer-mode genesis configuration: terminalTotalDifficultyPassed must be true in developer mode")
 				}
-				if genesis.Config.GetEthashTerminalTotalDifficulty() == nil {
+				if genesis.Config.GetXephashTerminalTotalDifficulty() == nil {
 					Fatalf("Bad developer-mode genesis configuration: terminalTotalDifficulty must be specified.")
 				}
-				if genesis.Difficulty.Cmp(genesis.Config.GetEthashTerminalTotalDifficulty()) != 1 {
+				if genesis.Difficulty.Cmp(genesis.Config.GetXephashTerminalTotalDifficulty()) != 1 {
 					Fatalf("Bad developer-mode genesis configuration: genesis block difficulty must be > terminalTotalDifficulty")
 				}
 			}
@@ -2535,11 +2535,11 @@ func MakeChain(ctx *cli.Context, stack *node.Node, readonly bool) (*core.BlockCh
 	if err != nil {
 		Fatalf("%v", err)
 	}
-	ethashConfig := ethconfig.Defaults.Ethash
+	xephashConfig := ethconfig.Defaults.Xephash
 
-	// ETC-specific configuration: ECIP1099 modifies the original Ethash algo, doubling the epoch size.
+	// ETC-specific configuration: ECIP1099 modifies the original Xephash algo, doubling the epoch size.
 	if gspec != nil && gspec.Config != nil {
-		ethashConfig.ECIP1099Block = gspec.GetEthashECIP1099Transition() // This will panic if the genesis config field is not nil.
+		xephashConfig.ECIP1099Block = gspec.GetXephashECIP1099Transition() // This will panic if the genesis config field is not nil.
 	}
 
 	var lyra2Config *lyra2.Config
@@ -2549,12 +2549,12 @@ func MakeChain(ctx *cli.Context, stack *node.Node, readonly bool) (*core.BlockCh
 
 	// Toggle PoW modes at user request.
 	if ctx.Bool(FakePoWFlag.Name) {
-		ethashConfig.PowMode = ethash.ModeFake
+		xephashConfig.PowMode = xephash.ModeFake
 	} else if ctx.Bool(FakePoWPoissonFlag.Name) {
-		ethashConfig.PowMode = ethash.ModePoissonFake
+		xephashConfig.PowMode = xephash.ModePoissonFake
 	}
 
-	engine := ethconfig.CreateConsensusEngine(stack, &ethashConfig, cliqueConfig, lyra2Config, nil, false, chainDb)
+	engine := ethconfig.CreateConsensusEngine(stack, &xephashConfig, cliqueConfig, lyra2Config, nil, false, chainDb)
 	if gcmode := ctx.String(GCModeFlag.Name); gcmode != gcModeFull && gcmode != gcModeArchive {
 		Fatalf("--%s must be either 'full' or 'archive'", GCModeFlag.Name)
 	}

@@ -68,9 +68,9 @@ func (p *StateProcessor) Process(block *types.Block, statedb *state.StateDB, cfg
 		gp          = new(GasPool).AddGas(block.GasLimit())
 	)
 	// Mutate the block and state according to any hard-fork specs
-	isDAOSupport := p.config.IsEnabled(p.config.GetEthashEIP779Transition, block.Number())
+	isDAOSupport := p.config.IsEnabled(p.config.GetXephashEIP779Transition, block.Number())
 	if isDAOSupport {
-		if daoNumber := p.config.GetEthashEIP779Transition(); daoNumber != nil && *daoNumber == block.NumberU64() {
+		if daoNumber := p.config.GetXephashEIP779Transition(); daoNumber != nil && *daoNumber == block.NumberU64() {
 			mutations.ApplyDAOHardFork(statedb)
 		}
 	}

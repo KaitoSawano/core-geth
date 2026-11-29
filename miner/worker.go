@@ -1145,13 +1145,13 @@ func (w *worker) prepareWork(genParams *generateParams) (*environment, error) {
 		return nil, err
 	}
 	// If we are care about TheDAO hard-fork check whether to override the extra-data or not
-	if daoBlockUint64 := w.chainConfig.GetEthashEIP779Transition(); daoBlockUint64 != nil {
+	if daoBlockUint64 := w.chainConfig.GetXephashEIP779Transition(); daoBlockUint64 != nil {
 		daoBlock := new(big.Int).SetUint64(*daoBlockUint64)
 		// Check whether the block is among the fork extra-override range
 		limit := new(big.Int).Add(daoBlock, vars.DAOForkExtraRange)
 		if header.Number.Cmp(daoBlock) >= 0 && header.Number.Cmp(limit) < 0 {
 			// Depending whether we support or oppose the fork, override differently
-			if w.chainConfig.GetEthashEIP779Transition() != nil {
+			if w.chainConfig.GetXephashEIP779Transition() != nil {
 				header.Extra = common.CopyBytes(vars.DAOForkBlockExtra)
 			} else if bytes.Equal(header.Extra, vars.DAOForkBlockExtra) {
 				header.Extra = []byte{} // If miner opposes, don't let it use the reserved extra-data
@@ -1167,9 +1167,9 @@ func (w *worker) prepareWork(genParams *generateParams) (*environment, error) {
 		return nil, err
 	}
 	// Mutate the block and state according to any hard-fork specs
-	isDAOSupport := w.chainConfig.IsEnabled(w.chainConfig.GetEthashEIP779Transition, header.Number)
+	isDAOSupport := w.chainConfig.IsEnabled(w.chainConfig.GetXephashEIP779Transition, header.Number)
 	if isDAOSupport {
-		if daoNumber := w.chainConfig.GetEthashEIP779Transition(); daoNumber != nil && *daoNumber == header.Number.Uint64() {
+		if daoNumber := w.chainConfig.GetXephashEIP779Transition(); daoNumber != nil && *daoNumber == header.Number.Uint64() {
 			mutations.ApplyDAOHardFork(env.state)
 		}
 	}
@@ -1418,7 +1418,7 @@ func (w *worker) getSealingBlock(params *generateParams) *newPayloadResult {
 // isTTDReached returns the indicator if the given block has reached the total
 // terminal difficulty for The Merge transition.
 func (w *worker) isTTDReached(header *types.Header) bool {
-	td, ttd := w.chain.GetTd(header.ParentHash, header.Number.Uint64()-1), w.chain.Config().GetEthashTerminalTotalDifficulty()
+	td, ttd := w.chain.GetTd(header.ParentHash, header.Number.Uint64()-1), w.chain.Config().GetXephashTerminalTotalDifficulty()
 	return td != nil && ttd != nil && td.Cmp(ttd) >= 0
 }
 

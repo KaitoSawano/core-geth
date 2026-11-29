@@ -64,7 +64,7 @@ var (
 		TerminalTotalDifficultyPassed: true,
 		ShanghaiTime:                  newUint64(1681338455),
 		CancunTime:                    newUint64(1710338135),
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 	}
 	// HoleskyChainConfig contains the chain parameters to run a node on the Holesky test network.
 	HoleskyChainConfig = &goethereum.ChainConfig{
@@ -89,7 +89,7 @@ var (
 		MergeNetsplitBlock:            nil,
 		ShanghaiTime:                  newUint64(1696000704),
 		CancunTime:                    newUint64(1707305664),
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 	}
 	// SepoliaChainConfig contains the chain parameters to run a node on the Sepolia test network.
 	SepoliaChainConfig = &goethereum.ChainConfig{
@@ -114,12 +114,12 @@ var (
 		MergeNetsplitBlock:            big.NewInt(1735371),
 		ShanghaiTime:                  newUint64(1677557088),
 		CancunTime:                    newUint64(1706655072),
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 	}
 
-	// AllEthashProtocolChanges contains every protocol change (EIPs) introduced
-	// and accepted by the Ethereum core developers into the Ethash consensus.
-	AllEthashProtocolChanges = &goethereum.ChainConfig{
+	// AllXephashProtocolChanges contains every protocol change (EIPs) introduced
+	// and accepted by the Ethereum core developers into the Xephash consensus.
+	AllXephashProtocolChanges = &goethereum.ChainConfig{
 		ChainID:                       big.NewInt(1337),
 		HomesteadBlock:                big.NewInt(0),
 		DAOForkBlock:                  nil,
@@ -143,7 +143,7 @@ var (
 		VerkleTime:                    nil,
 		TerminalTotalDifficulty:       nil,
 		TerminalTotalDifficultyPassed: false,
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 		Clique:                        nil,
 	}
 
@@ -193,7 +193,7 @@ var (
 		VerkleTime:                    nil,
 		TerminalTotalDifficulty:       nil,
 		TerminalTotalDifficultyPassed: false,
-		Ethash:                        nil,
+		Xephash:                        nil,
 		Clique: &ctypes.CliqueConfig{
 			Period: 0,
 			Epoch:  30000,
@@ -226,7 +226,7 @@ var (
 		VerkleTime:                    nil,
 		TerminalTotalDifficulty:       nil,
 		TerminalTotalDifficultyPassed: false,
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 		Clique:                        nil,
 	}
 
@@ -256,7 +256,7 @@ var (
 		VerkleTime:                    nil,
 		TerminalTotalDifficulty:       big.NewInt(0),
 		TerminalTotalDifficultyPassed: true,
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 		Clique:                        nil,
 	}
 
@@ -286,7 +286,7 @@ var (
 		VerkleTime:                    nil,
 		TerminalTotalDifficulty:       nil,
 		TerminalTotalDifficultyPassed: false,
-		Ethash:                        new(ctypes.EthashConfig),
+		Xephash:                        new(ctypes.XephashConfig),
 		Clique:                        nil,
 	}
 )
@@ -301,7 +301,7 @@ var NetworkNames = map[string]string{
 /*
 							https://github.com/ethereum/go-ethereum/blob/master/params/config.go#L242
 
-								AllEthashProtocolChanges = &ChainConfig{
+								AllXephashProtocolChanges = &ChainConfig{
 								big.NewInt(1337),
 								big.NewInt(0),
 								nil,
@@ -317,7 +317,7 @@ var NetworkNames = map[string]string{
 								nil,
 								nil,
 								nil,
-								new(EthashConfig),
+								new(XephashConfig),
 								nil
 								}
 
@@ -368,7 +368,7 @@ var NetworkNames = map[string]string{
 		TerminalTotalDifficultyPassed bool `json:"terminalTotalDifficultyPassed,omitempty"`
 
 	// Various consensus engines
-	Ethash *EthashConfig `json:"ethash,omitempty"`
+	Xephash *XephashConfig `json:"xephash,omitempty"`
 	Clique *CliqueConfig `json:"clique,omitempty"`
 				}
 

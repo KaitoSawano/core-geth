@@ -12,7 +12,7 @@
     "petersburgBlock": 728,
     "istanbulBlock": 906,
     "muirGlacierBlock": 920,
-    "ethash": {}
+    "xephash": {}
   },
   "nonce": "0x42",
   "timestamp": "0x0",

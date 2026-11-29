@@ -839,22 +839,22 @@ func (c *ChainConfig) GetConsensusEngineType() ctypes.ConsensusEngineT {
 	if c.Lyra2 != nil {
 		return ctypes.ConsensusEngineT_Lyra2
 	}
-	return ctypes.ConsensusEngineT_Ethash
+	return ctypes.ConsensusEngineT_Xephash
 }
 
 func (c *ChainConfig) MustSetConsensusEngineType(t ctypes.ConsensusEngineT) error {
 	switch t {
-	case ctypes.ConsensusEngineT_Ethash:
-		c.Ethash = new(ctypes.EthashConfig)
+	case ctypes.ConsensusEngineT_Xephash:
+		c.Xephash = new(ctypes.XephashConfig)
 		c.Clique = nil
 		return nil
 	case ctypes.ConsensusEngineT_Clique:
 		c.Clique = new(ctypes.CliqueConfig)
-		c.Ethash = nil
+		c.Xephash = nil
 		return nil
 	case ctypes.ConsensusEngineT_Lyra2:
 		c.Lyra2 = new(ctypes.Lyra2Config)
-		c.Ethash = nil
+		c.Xephash = nil
 		c.Clique = nil
 		return nil
 	default:
@@ -871,11 +871,11 @@ func (c *ChainConfig) SetDevMode(devMode bool) error {
 	return nil
 }
 
-func (c *ChainConfig) GetEthashTerminalTotalDifficulty() *big.Int {
+func (c *ChainConfig) GetXephashTerminalTotalDifficulty() *big.Int {
 	return c.TerminalTotalDifficulty
 }
 
-func (c *ChainConfig) SetEthashTerminalTotalDifficulty(n *big.Int) error {
+func (c *ChainConfig) SetXephashTerminalTotalDifficulty(n *big.Int) error {
 	if n == nil {
 		c.TerminalTotalDifficulty = nil
 		return nil
@@ -884,58 +884,58 @@ func (c *ChainConfig) SetEthashTerminalTotalDifficulty(n *big.Int) error {
 	return nil
 }
 
-func (c *ChainConfig) GetEthashTerminalTotalDifficultyPassed() bool {
+func (c *ChainConfig) GetXephashTerminalTotalDifficultyPassed() bool {
 	return c.TerminalTotalDifficultyPassed
 }
 
-func (c *ChainConfig) SetEthashTerminalTotalDifficultyPassed(t bool) error {
+func (c *ChainConfig) SetXephashTerminalTotalDifficultyPassed(t bool) error {
 	c.TerminalTotalDifficultyPassed = t
 	return nil
 }
 
 // IsTerminalPoWBlock returns whether the given block is the last block of PoW stage.
 func (c *ChainConfig) IsTerminalPoWBlock(parentTotalDiff *big.Int, totalDiff *big.Int) bool {
-	terminalTotalDifficulty := c.GetEthashTerminalTotalDifficulty()
+	terminalTotalDifficulty := c.GetXephashTerminalTotalDifficulty()
 	if terminalTotalDifficulty == nil {
 		return false
 	}
 	return parentTotalDiff.Cmp(terminalTotalDifficulty) < 0 && totalDiff.Cmp(terminalTotalDifficulty) >= 0
 }
 
-func (c *ChainConfig) GetEthashMinimumDifficulty() *big.Int {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashMinimumDifficulty() *big.Int {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
-	return internal.GlobalConfigurator().GetEthashMinimumDifficulty()
+	return internal.GlobalConfigurator().GetXephashMinimumDifficulty()
 }
 
-func (c *ChainConfig) SetEthashMinimumDifficulty(i *big.Int) error {
-	return internal.GlobalConfigurator().SetEthashMinimumDifficulty(i)
+func (c *ChainConfig) SetXephashMinimumDifficulty(i *big.Int) error {
+	return internal.GlobalConfigurator().SetXephashMinimumDifficulty(i)
 }
 
-func (c *ChainConfig) GetEthashDifficultyBoundDivisor() *big.Int {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashDifficultyBoundDivisor() *big.Int {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
-	return internal.GlobalConfigurator().GetEthashDifficultyBoundDivisor()
+	return internal.GlobalConfigurator().GetXephashDifficultyBoundDivisor()
 }
 
-func (c *ChainConfig) SetEthashDifficultyBoundDivisor(i *big.Int) error {
-	return internal.GlobalConfigurator().SetEthashDifficultyBoundDivisor(i)
+func (c *ChainConfig) SetXephashDifficultyBoundDivisor(i *big.Int) error {
+	return internal.GlobalConfigurator().SetXephashDifficultyBoundDivisor(i)
 }
 
-func (c *ChainConfig) GetEthashDurationLimit() *big.Int {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashDurationLimit() *big.Int {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
-	return internal.GlobalConfigurator().GetEthashDurationLimit()
+	return internal.GlobalConfigurator().GetXephashDurationLimit()
 }
 
-func (c *ChainConfig) SetEthashDurationLimit(i *big.Int) error {
-	return internal.GlobalConfigurator().SetEthashDurationLimit(i)
+func (c *ChainConfig) SetXephashDurationLimit(i *big.Int) error {
+	return internal.GlobalConfigurator().SetXephashDurationLimit(i)
 }
 
-// NOTE: Checking for if c.Ethash == nil is a consideration.
+// NOTE: Checking for if c.Xephash == nil is a consideration.
 // If set, settings are strictly enforced, and can avoid misconfiguration.
 // If not, settings are more lenient, and allow for more shorthand testing.
 // For the current implementation I have chosen to USE the nil check
@@ -943,14 +943,14 @@ func (c *ChainConfig) SetEthashDurationLimit(i *big.Int) error {
 // This allows for shorthand-initialized structs, eg. for testing,
 // but refuses un-strict Conversion methods.
 
-func (c *ChainConfig) GetEthashHomesteadTransition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashHomesteadTransition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.HomesteadBlock)
 }
 
-func (c *ChainConfig) SetEthashHomesteadTransition(i *uint64) error {
+func (c *ChainConfig) SetXephashHomesteadTransition(i *uint64) error {
 	c.HomesteadBlock = setBig(c.HomesteadBlock, i)
 	return nil
 }
@@ -964,8 +964,8 @@ func (c *ChainConfig) SetEIP2Transition(i *uint64) error {
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP779Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP779Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	if !c.DAOForkSupport {
@@ -974,8 +974,8 @@ func (c *ChainConfig) GetEthashEIP779Transition() *uint64 {
 	return bigNewU64(c.DAOForkBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP779Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP779Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 
@@ -989,172 +989,172 @@ func (c *ChainConfig) SetEthashEIP779Transition(n *uint64) error {
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP649Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP649Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.ByzantiumBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP649Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP649Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.ByzantiumBlock = setBig(c.ByzantiumBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP1234Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP1234Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.ConstantinopleBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP1234Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP1234Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.ConstantinopleBlock = setBig(c.ConstantinopleBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP2384Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP2384Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.MuirGlacierBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP2384Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP2384Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.MuirGlacierBlock = setBig(c.MuirGlacierBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP3554Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP3554Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.LondonBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP3554Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP3554Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.LondonBlock = setBig(c.LondonBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashEIP4345Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP4345Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.ArrowGlacierBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP4345Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP4345Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.ArrowGlacierBlock = setBig(c.ArrowGlacierBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashECIP1010PauseTransition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashECIP1010PauseTransition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1010PauseTransition(i *uint64) error {
+func (c *ChainConfig) SetXephashECIP1010PauseTransition(i *uint64) error {
 	if i == nil {
 		return nil
 	}
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashECIP1010ContinueTransition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashECIP1010ContinueTransition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1010ContinueTransition(i *uint64) error {
+func (c *ChainConfig) SetXephashECIP1010ContinueTransition(i *uint64) error {
 	if i == nil {
 		return nil
 	}
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashECIP1017Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashECIP1017Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1017Transition(i *uint64) error {
+func (c *ChainConfig) SetXephashECIP1017Transition(i *uint64) error {
 	if i == nil {
 		return nil
 	}
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashECIP1017EraRounds() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashECIP1017EraRounds() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1017EraRounds(i *uint64) error {
+func (c *ChainConfig) SetXephashECIP1017EraRounds(i *uint64) error {
 	if i == nil {
 		return nil
 	}
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashEIP100BTransition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashEIP100BTransition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return bigNewU64(c.ByzantiumBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP100BTransition(i *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP100BTransition(i *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.ByzantiumBlock = setBig(c.ByzantiumBlock, i)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashECIP1041Transition() *uint64 {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashECIP1041Transition() *uint64 {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1041Transition(i *uint64) error {
+func (c *ChainConfig) SetXephashECIP1041Transition(i *uint64) error {
 	if i == nil {
 		return nil
 	}
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashECIP1099Transition() *uint64 {
+func (c *ChainConfig) GetXephashECIP1099Transition() *uint64 {
 	return nil
 }
 
-func (c *ChainConfig) SetEthashECIP1099Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashECIP1099Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	if n == nil {
@@ -1163,37 +1163,37 @@ func (c *ChainConfig) SetEthashECIP1099Transition(n *uint64) error {
 	return ctypes.ErrUnsupportedConfigFatal
 }
 
-func (c *ChainConfig) GetEthashEIP5133Transition() *uint64 {
+func (c *ChainConfig) GetXephashEIP5133Transition() *uint64 {
 	return bigNewU64(c.GrayGlacierBlock)
 }
 
-func (c *ChainConfig) SetEthashEIP5133Transition(n *uint64) error {
-	if c.Ethash == nil {
+func (c *ChainConfig) SetXephashEIP5133Transition(n *uint64) error {
+	if c.Xephash == nil {
 		return ctypes.ErrUnsupportedConfigFatal
 	}
 	c.GrayGlacierBlock = setBig(c.GrayGlacierBlock, n)
 	return nil
 }
 
-func (c *ChainConfig) GetEthashDifficultyBombDelaySchedule() ctypes.Uint64Uint256MapEncodesHex {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashDifficultyBombDelaySchedule() ctypes.Uint64Uint256MapEncodesHex {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashDifficultyBombDelaySchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
+func (c *ChainConfig) SetXephashDifficultyBombDelaySchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
 	return ctypes.ErrUnsupportedConfigNoop
 }
 
-func (c *ChainConfig) GetEthashBlockRewardSchedule() ctypes.Uint64Uint256MapEncodesHex {
-	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Ethash {
+func (c *ChainConfig) GetXephashBlockRewardSchedule() ctypes.Uint64Uint256MapEncodesHex {
+	if c.GetConsensusEngineType() != ctypes.ConsensusEngineT_Xephash {
 		return nil
 	}
 	return nil
 }
 
-func (c *ChainConfig) SetEthashBlockRewardSchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
+func (c *ChainConfig) SetXephashBlockRewardSchedule(m ctypes.Uint64Uint256MapEncodesHex) error {
 	return ctypes.ErrUnsupportedConfigNoop
 }
 

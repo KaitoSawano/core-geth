@@ -82,7 +82,7 @@ func (b *BlockGen) SetNonce(nonce types.BlockNonce) {
 
 // SetDifficulty sets the difficulty field of the generated block. This method is
 // useful for Clique tests where the difficulty does not depend on time. For the
-// ethash tests, please use OffsetTime, which implicitly recalculates the diff.
+// xephash tests, please use OffsetTime, which implicitly recalculates the diff.
 func (b *BlockGen) SetDifficulty(diff *big.Int) {
 	b.header.Difficulty = diff
 }
@@ -324,7 +324,7 @@ func GenerateChain(config ctypes.ChainConfigurator, parent *types.Block, engine 
 		// to a chain, so the difficulty will be left unset (nil). Set it here to the
 		// correct value.
 		if b.header.Difficulty == nil {
-			if config.GetEthashTerminalTotalDifficulty() == nil {
+			if config.GetXephashTerminalTotalDifficulty() == nil {
 				// Clique chain
 				b.header.Difficulty = big.NewInt(2)
 			} else {
@@ -333,7 +333,7 @@ func GenerateChain(config ctypes.ChainConfigurator, parent *types.Block, engine 
 			}
 		}
 		// Mutate the state and block according to any hard-fork specs
-		if daoBlock := config.GetEthashEIP779Transition(); daoBlock != nil {
+		if daoBlock := config.GetXephashEIP779Transition(); daoBlock != nil {
 			limit := new(big.Int).Add(new(big.Int).SetUint64(*daoBlock), vars.DAOForkExtraRange)
 			if b.header.Number.Uint64() >= *daoBlock && b.header.Number.Cmp(limit) < 0 {
 				if generic.AsGenericCC(config).DAOSupport() {
@@ -341,7 +341,7 @@ func GenerateChain(config ctypes.ChainConfigurator, parent *types.Block, engine 
 				}
 			}
 		}
-		if generic.AsGenericCC(config).DAOSupport() && config.GetEthashEIP779Transition() != nil && *config.GetEthashEIP779Transition() == b.header.Number.Uint64() {
+		if generic.AsGenericCC(config).DAOSupport() && config.GetXephashEIP779Transition() != nil && *config.GetXephashEIP779Transition() == b.header.Number.Uint64() {
 			mutations.ApplyDAOHardFork(statedb)
 		}
 		// Execute any user modifications to the block

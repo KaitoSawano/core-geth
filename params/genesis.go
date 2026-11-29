@@ -67,8 +67,8 @@ func DefaultHoleskyGenesisBlock() *genesisT.Genesis {
 
 // DeveloperGenesisBlock returns the 'geth --dev' genesis block. Note, this must
 // be seeded with the
-func DeveloperGenesisBlock(gasLimit uint64, faucet *common.Address, useEthash bool) *genesisT.Genesis {
-	if !useEthash {
+func DeveloperGenesisBlock(gasLimit uint64, faucet *common.Address, useXephash bool) *genesisT.Genesis {
+	if !useXephash {
 		// Make a copy to avoid unpredicted contamination.
 		config := &goethereum.ChainConfig{}
 		*config = *AllDevChainProtocolChanges
@@ -97,7 +97,7 @@ func DeveloperGenesisBlock(gasLimit uint64, faucet *common.Address, useEthash bo
 		return genesis
 	}
 
-	// Use an ETC equivalent of AllEthashProtocolChanges.
+	// Use an ETC equivalent of AllXephashProtocolChanges.
 	// This will allow initial permanent disposal of the difficulty bomb,
 	// and we'll override the monetary policy block reward schedule to be a non-occurring.
 	//
@@ -107,7 +107,7 @@ func DeveloperGenesisBlock(gasLimit uint64, faucet *common.Address, useEthash bo
 	// *config = *tests.Forks["ETC_Phoenix"].(*coregeth.CoreGethChainConfig)
 	config := &coregeth.CoreGethChainConfig{
 		NetworkID:          AllCliqueProtocolChanges.GetChainID().Uint64(), // Use network and chain IDs equivalent to Clique configuration, ie 1337.
-		Ethash:             new(ctypes.EthashConfig),
+		Xephash:             new(ctypes.XephashConfig),
 		ChainID:            AllCliqueProtocolChanges.GetChainID(),
 		EIP2FBlock:         big.NewInt(0),
 		EIP7FBlock:         big.NewInt(0),

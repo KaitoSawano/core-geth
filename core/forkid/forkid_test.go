@@ -656,7 +656,7 @@ func TestTimeBasedForkInGenesis(t *testing.T) {
 				MergeNetsplitBlock:            big.NewInt(0),
 				ShanghaiTime:                  &shanghai,
 				CancunTime:                    &cancun,
-				Ethash:                        new(ctypes.EthashConfig),
+				Xephash:                        new(ctypes.XephashConfig),
 			}
 		}
 	)

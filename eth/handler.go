@@ -195,8 +195,8 @@ func newHandler(config *handlerConfig) (*handler, error) {
 	}
 	// Construct the downloader (long sync)
 	h.downloader = downloader.New(h.checkpointNumber, config.Database, h.eventMux, h.chain, nil, h.removePeer, h.enableSyncedFeatures)
-	if ttd := h.chain.Config().GetEthashTerminalTotalDifficulty(); ttd != nil {
-		if h.chain.Config().GetEthashTerminalTotalDifficultyPassed() {
+	if ttd := h.chain.Config().GetXephashTerminalTotalDifficulty(); ttd != nil {
+		if h.chain.Config().GetXephashTerminalTotalDifficultyPassed() {
 			log.Info("Chain post-merge, sync via beacon client")
 		} else {
 			head := h.chain.CurrentBlock()
@@ -206,7 +206,7 @@ func newHandler(config *handlerConfig) (*handler, error) {
 				log.Warn("Chain pre-merge, sync via PoW (ensure beacon client is ready)")
 			}
 		}
-	} else if h.chain.Config().GetEthashTerminalTotalDifficultyPassed() {
+	} else if h.chain.Config().GetXephashTerminalTotalDifficultyPassed() {
 		log.Error("Chain configured post-merge, but without TTD. Are you debugging sync?")
 	}
 	// Construct the fetcher (short sync)

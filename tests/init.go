@@ -31,22 +31,22 @@ func u64(val uint64) *uint64 { return &val }
 // Forks table defines supported forks and their chain config.
 var Forks = map[string]ctypes.ChainConfigurator{
 	"Frontier": &goethereum.ChainConfig{
-		Ethash:  new(ctypes.EthashConfig),
+		Xephash:  new(ctypes.XephashConfig),
 		ChainID: big.NewInt(1),
 	},
 	"Homestead": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 	},
 	"EIP150": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		EIP150Block:    big.NewInt(0),
 	},
 	"EIP158": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		EIP150Block:    big.NewInt(0),
@@ -54,7 +54,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		EIP158Block:    big.NewInt(0),
 	},
 	"Byzantium": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		EIP150Block:    big.NewInt(0),
@@ -64,7 +64,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Atlantis": &coregeth.CoreGethChainConfig{
 		NetworkID:          1,
-		Ethash:             new(ctypes.EthashConfig),
+		Xephash:             new(ctypes.XephashConfig),
 		ChainID:            big.NewInt(61),
 		EIP2FBlock:         big.NewInt(0),
 		EIP7FBlock:         big.NewInt(0),
@@ -93,7 +93,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		ECIP1010Length:     nil,
 	},
 	"Constantinople": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -104,7 +104,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		PetersburgBlock:     nil,
 	},
 	"ConstantinopleFix": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -116,7 +116,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Agharta": &coregeth.CoreGethChainConfig{
 		NetworkID:          1,
-		Ethash:             new(ctypes.EthashConfig),
+		Xephash:             new(ctypes.XephashConfig),
 		ChainID:            big.NewInt(61),
 		EIP2FBlock:         big.NewInt(0),
 		EIP7FBlock:         big.NewInt(0),
@@ -145,7 +145,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		ECIP1010Length:     nil,
 	},
 	"Istanbul": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -158,7 +158,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Phoenix": &coregeth.CoreGethChainConfig{
 		NetworkID:       1,
-		Ethash:          new(ctypes.EthashConfig),
+		Xephash:          new(ctypes.XephashConfig),
 		ChainID:         big.NewInt(61),
 		EIP2FBlock:      big.NewInt(0),
 		EIP7FBlock:      big.NewInt(0),
@@ -196,25 +196,25 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		ECIP1010Length:     nil,
 	},
 	"FrontierToHomesteadAt5": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(5),
 	},
 	"HomesteadToEIP150At5": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		EIP150Block:    big.NewInt(5),
 	},
 	"HomesteadToDaoAt5": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		DAOForkBlock:   big.NewInt(5),
 		DAOForkSupport: true,
 	},
 	"EIP158ToByzantiumAt5": &goethereum.ChainConfig{
-		Ethash:         new(ctypes.EthashConfig),
+		Xephash:         new(ctypes.XephashConfig),
 		ChainID:        big.NewInt(1),
 		HomesteadBlock: big.NewInt(0),
 		EIP150Block:    big.NewInt(0),
@@ -223,7 +223,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		ByzantiumBlock: big.NewInt(5),
 	},
 	"ByzantiumToConstantinopleAt5": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -233,7 +233,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		ConstantinopleBlock: big.NewInt(5),
 	},
 	"ByzantiumToConstantinopleFixAt5": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -244,7 +244,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		PetersburgBlock:     big.NewInt(5),
 	},
 	"ConstantinopleFixToIstanbulAt5": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -269,7 +269,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		MuirGlacierBlock:    big.NewInt(0),
 	},
 	"Berlin": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -283,7 +283,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		BerlinBlock:         big.NewInt(0),
 	},
 	"BerlinToLondonAt5": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -298,7 +298,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 		LondonBlock:         big.NewInt(5),
 	},
 	"London": &goethereum.ChainConfig{
-		Ethash:              new(ctypes.EthashConfig),
+		Xephash:              new(ctypes.XephashConfig),
 		ChainID:             big.NewInt(1),
 		HomesteadBlock:      big.NewInt(0),
 		EIP150Block:         big.NewInt(0),
@@ -381,7 +381,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Magneto": &coregeth.CoreGethChainConfig{
 		NetworkID:       1,
-		Ethash:          new(ctypes.EthashConfig),
+		Xephash:          new(ctypes.XephashConfig),
 		ChainID:         big.NewInt(61),
 		EIP2FBlock:      big.NewInt(0),
 		EIP7FBlock:      big.NewInt(0),
@@ -426,7 +426,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Mystique": &coregeth.CoreGethChainConfig{
 		NetworkID:       1,
-		Ethash:          new(ctypes.EthashConfig),
+		Xephash:          new(ctypes.XephashConfig),
 		ChainID:         big.NewInt(61),
 		EIP2FBlock:      big.NewInt(0),
 		EIP7FBlock:      big.NewInt(0),
@@ -523,7 +523,7 @@ var Forks = map[string]ctypes.ChainConfigurator{
 	},
 	"ETC_Spiral": &coregeth.CoreGethChainConfig{
 		NetworkID:       1,
-		Ethash:          new(ctypes.EthashConfig),
+		Xephash:          new(ctypes.XephashConfig),
 		ChainID:         big.NewInt(61),
 		EIP2FBlock:      big.NewInt(0),
 		EIP7FBlock:      big.NewInt(0),

@@ -47,7 +47,7 @@ func copyConfig(original *goethereum.ChainConfig) *goethereum.ChainConfig {
 		LondonBlock:             original.LondonBlock,
 		EWASMBlock:              original.EWASMBlock,
 		TerminalTotalDifficulty: original.TerminalTotalDifficulty,
-		Ethash:                  original.Ethash,
+		Xephash:                  original.Xephash,
 		Clique:                  original.Clique,
 	}
 }

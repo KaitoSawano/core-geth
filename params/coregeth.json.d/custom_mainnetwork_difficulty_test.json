@@ -21,7 +21,7 @@
     "eip213FBlock": 4370000,
     "eip214FBlock": 4370000,
     "eip658FBlock": 4370000,
-    "ethash": {},
+    "xephash": {},
     "difficultyBombDelays": {
         "0x42ae50": "0x2dc6c0"
     },

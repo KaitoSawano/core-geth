@@ -148,12 +148,12 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 			log.Error("Failed to recover state", "error", err)
 		}
 	}
-	// Transfer mining-related config to the ethash config.
-	ethashConfig := config.Ethash
-	ethashConfig.NotifyFull = config.Miner.NotifyFull
+	// Transfer mining-related config to the xephash config.
+	xephashConfig := config.Xephash
+	xephashConfig.NotifyFull = config.Miner.NotifyFull
 
 	if config.Genesis != nil && config.Genesis.Config != nil {
-		ethashConfig.ECIP1099Block = config.Genesis.GetEthashECIP1099Transition()
+		xephashConfig.ECIP1099Block = config.Genesis.GetXephashECIP1099Transition()
 	}
 
 	cliqueConfig, err := core.LoadCliqueConfig(chainDb, config.Genesis)
@@ -168,7 +168,7 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		}
 	}
 
-	engine := ethconfig.CreateConsensusEngine(stack, &ethashConfig, cliqueConfig, lyra2Config, config.Miner.Notify, config.Miner.Noverify, chainDb)
+	engine := ethconfig.CreateConsensusEngine(stack, &xephashConfig, cliqueConfig, lyra2Config, config.Miner.Notify, config.Miner.Noverify, chainDb)
 
 	chainConfig, err := core.LoadChainConfig(chainDb, config.Genesis)
 	if err != nil {

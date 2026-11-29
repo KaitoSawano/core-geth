@@ -8,7 +8,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/consensus/clique"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -37,8 +37,8 @@ func testGenerateBlockAndImportCG(t *testing.T, chainConfig ctypes.ChainConfigur
 			Period: chainConfig.GetCliquePeriod(),
 			Epoch:  chainConfig.GetCliqueEpoch(),
 		}, db)
-	} else if chainConfig.GetConsensusEngineType().IsEthash() {
-		engine = ethash.NewFaker()
+	} else if chainConfig.GetConsensusEngineType().IsXephash() {
+		engine = xephash.NewFaker()
 	}
 
 	w, b := newTestWorker(t, chainConfig, engine, db, 0)
@@ -87,8 +87,8 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 		blocks int
 	}{
 		{
-			name:   "all-ethash",
-			conf:   params.AllEthashProtocolChanges,
+			name:   "all-xephash",
+			conf:   params.AllXephashProtocolChanges,
 			blocks: 5,
 		},
 		{
@@ -97,7 +97,7 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 			blocks: 5,
 		},
 		{
-			name: "eth-dao=true-ethash",
+			name: "eth-dao=true-xephash",
 			conf: func() ctypes.ChainConfigurator {
 				c := &goethereum.ChainConfig{
 					NetworkID:               1,
@@ -115,7 +115,7 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 					IstanbulBlock:           big.NewInt(7),
 					MuirGlacierBlock:        big.NewInt(8),
 					EWASMBlock:              nil,
-					Ethash:                  new(ctypes.EthashConfig),
+					Xephash:                  new(ctypes.XephashConfig),
 					Clique:                  nil,
 					TrustedCheckpoint:       nil,
 					TrustedCheckpointOracle: nil,
@@ -127,7 +127,7 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 			blocks: 10,
 		},
 		{
-			name: "eth-dao=false-ethash",
+			name: "eth-dao=false-xephash",
 			conf: func() ctypes.ChainConfigurator {
 				c := &goethereum.ChainConfig{
 					NetworkID:               1,
@@ -145,7 +145,7 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 					IstanbulBlock:           big.NewInt(7),
 					MuirGlacierBlock:        big.NewInt(8),
 					EWASMBlock:              nil,
-					Ethash:                  new(ctypes.EthashConfig),
+					Xephash:                  new(ctypes.XephashConfig),
 					Clique:                  nil,
 					TrustedCheckpoint:       nil,
 					TrustedCheckpointOracle: nil,
@@ -157,11 +157,11 @@ func TestGenerateBlockAndImport_CG1(t *testing.T) {
 			blocks: 10,
 		},
 		{
-			name: "classic-ethash",
+			name: "classic-xephash",
 			conf: func() ctypes.ChainConfigurator {
 				c := &coregeth.CoreGethChainConfig{
 					NetworkID: 1,
-					Ethash:    new(ctypes.EthashConfig),
+					Xephash:    new(ctypes.XephashConfig),
 					ChainID:   big.NewInt(61),
 
 					EIP2FBlock: big.NewInt(1),

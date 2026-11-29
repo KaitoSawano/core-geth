@@ -9,7 +9,7 @@
         "eip160Block": 0,
         "eip161FBlock": 0,
         "eip170FBlock": 0,
-        "ethash": {},
+        "xephash": {},
         "requireBlockHashes": null
     },
     "nonce": "0x0",

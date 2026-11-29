@@ -21,7 +21,7 @@
         "eip1014FBlock": 0,
         "eip1052FBlock": 0,
         "eip1283FBlock": 0,
-        "ethash": {},
+        "xephash": {},
         "difficultyBombDelays": {
             "0x0": "0x4c4b40"
         },

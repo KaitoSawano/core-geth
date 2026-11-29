@@ -10,7 +10,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/types"
@@ -138,7 +138,7 @@ func newTestBackendWithUncles(t *testing.T) (*node.Node, []*types.Block) {
 	}
 	// Create Ethereum Service
 	config := &eth.Config{Genesis: genesis}
-	config.Ethash.PowMode = ethash.ModeFake
+	config.Xephash.PowMode = xephash.ModeFake
 	ethservice, err := eth.New(n, config)
 	if err != nil {
 		t.Fatalf("can't create new ethereum service: %v", err)
@@ -157,7 +157,7 @@ func newTestBackendWithUncles(t *testing.T) (*node.Node, []*types.Block) {
 // except that the chain generated includes block with uncles.
 func generateTestChainWithUncles() (*genesisT.Genesis, []*types.Block) {
 	db := rawdb.NewMemoryDatabase()
-	config := params.AllEthashProtocolChanges
+	config := params.AllXephashProtocolChanges
 	genesis := &genesisT.Genesis{
 		Config:    config,
 		Alloc:     genesisT.GenesisAlloc{testAddr: {Balance: testBalance}},
@@ -174,7 +174,7 @@ func generateTestChainWithUncles() (*genesisT.Genesis, []*types.Block) {
 		}
 	}
 	gblock := core.GenesisToBlock(genesis, db)
-	engine := ethash.NewFaker()
+	engine := xephash.NewFaker()
 	blocks, _ := core.GenerateChain(config, gblock, engine, db, 8, generate)
 	blocks = append([]*types.Block{gblock}, blocks...)
 

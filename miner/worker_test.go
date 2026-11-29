@@ -27,7 +27,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/consensus/clique"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/txpool"
@@ -57,7 +57,7 @@ const (
 var (
 	// Test chain configurations
 	testTxPoolConfig  legacypool.Config
-	ethashChainConfig ctypes.ChainConfigurator
+	xephashChainConfig ctypes.ChainConfigurator
 	cliqueChainConfig ctypes.ChainConfigurator
 
 	// Test accounts
@@ -81,8 +81,8 @@ var (
 func init() {
 	testTxPoolConfig = legacypool.DefaultConfig
 	testTxPoolConfig.Journal = ""
-	ethashTestChainConfig := *params.TestChainConfig
-	ethashChainConfig = &ethashTestChainConfig
+	xephashTestChainConfig := *params.TestChainConfig
+	xephashChainConfig = &xephashTestChainConfig
 	cliqueTestChainConfig := *params.TestChainConfig
 	cliqueChainConfig = &cliqueTestChainConfig
 	cliqueChainConfig.MustSetConsensusEngineType(ctypes.ConsensusEngineT_Clique)
@@ -132,7 +132,7 @@ func newTestWorkerBackend(t *testing.T, chainConfig ctypes.ChainConfigurator, en
 		e.Authorize(testBankAddress, func(account accounts.Account, s string, data []byte) ([]byte, error) {
 			return crypto.Sign(crypto.Keccak256(data), testBankKey)
 		})
-	case *ethash.Ethash:
+	case *xephash.Xephash:
 	default:
 		t.Fatalf("unexpected consensus engine type: %T", engine)
 	}
@@ -210,7 +210,7 @@ func newTestWorker(t *testing.T, chainConfig ctypes.ChainConfigurator, engine co
 	return w, backend
 }
 
-func TestGenerateBlockAndImportEthash(t *testing.T) {
+func TestGenerateBlockAndImportXephash(t *testing.T) {
 	testGenerateBlockAndImport(t, false)
 }
 
@@ -234,8 +234,8 @@ func testGenerateBlockAndImport(t *testing.T, isClique bool) {
 			Epoch:  chainConfig.GetCliqueEpoch(),
 		}, db)
 	} else {
-		chainConfig = params.AllEthashProtocolChanges
-		engine = ethash.NewFaker()
+		chainConfig = params.AllXephashProtocolChanges
+		engine = xephash.NewFaker()
 	}
 	w, b := newTestWorker(t, chainConfig, engine, db, 0)
 	defer w.close()
@@ -274,9 +274,9 @@ func testGenerateBlockAndImport(t *testing.T, isClique bool) {
 	}
 }
 
-func TestEmptyWorkEthash(t *testing.T) {
+func TestEmptyWorkXephash(t *testing.T) {
 	t.Parallel()
-	testEmptyWork(t, ethashChainConfig, ethash.NewFaker())
+	testEmptyWork(t, xephashChainConfig, xephash.NewFaker())
 }
 func TestEmptyWorkClique(t *testing.T) {
 	t.Parallel()
@@ -332,10 +332,10 @@ func testEmptyWork(t *testing.T, chainConfig ctypes.ChainConfigurator, engine co
 }
 
 func TestStreamUncleBlock(t *testing.T) {
-	ethash := ethash.NewFaker()
-	defer ethash.Close()
+	xephash := xephash.NewFaker()
+	defer xephash.Close()
 
-	w, b := newTestWorker(t, ethashChainConfig, ethash, rawdb.NewMemoryDatabase(), 1)
+	w, b := newTestWorker(t, xephashChainConfig, xephash, rawdb.NewMemoryDatabase(), 1)
 	defer w.close()
 
 	var taskCh = make(chan struct{}, 3)
@@ -382,8 +382,8 @@ func TestStreamUncleBlock(t *testing.T) {
 	}
 }
 
-func TestRegenerateMiningBlockEthash(t *testing.T) {
-	testRegenerateMiningBlock(t, ethashChainConfig, ethash.NewFaker())
+func TestRegenerateMiningBlockXephash(t *testing.T) {
+	testRegenerateMiningBlock(t, xephashChainConfig, xephash.NewFaker())
 }
 
 func TestRegenerateMiningBlockClique(t *testing.T) {
@@ -445,9 +445,9 @@ func testRegenerateMiningBlock(t *testing.T, chainConfig ctypes.ChainConfigurato
 	}
 }
 
-func TestAdjustIntervalEthash(t *testing.T) {
+func TestAdjustIntervalXephash(t *testing.T) {
 	t.Parallel()
-	testAdjustInterval(t, ethashChainConfig, ethash.NewFaker())
+	testAdjustInterval(t, xephashChainConfig, xephash.NewFaker())
 }
 
 func TestAdjustIntervalClique(t *testing.T) {
@@ -544,9 +544,9 @@ func testAdjustInterval(t *testing.T, chainConfig ctypes.ChainConfigurator, engi
 	}
 }
 
-func TestGetSealingWorkEthash(t *testing.T) {
+func TestGetSealingWorkXephash(t *testing.T) {
 	t.Parallel()
-	testGetSealingWork(t, ethashChainConfig, ethash.NewFaker())
+	testGetSealingWork(t, xephashChainConfig, xephash.NewFaker())
 }
 
 func TestGetSealingWorkClique(t *testing.T) {
@@ -560,8 +560,8 @@ func TestGetSealingWorkClique(t *testing.T) {
 func TestGetSealingWorkPostMerge(t *testing.T) {
 	t.Parallel()
 	local := (ctypes.ChainConfigurator)(new(goethereum.ChainConfig))
-	local.SetEthashTerminalTotalDifficulty(big.NewInt(0))
-	testGetSealingWork(t, local, ethash.NewFaker())
+	local.SetXephashTerminalTotalDifficulty(big.NewInt(0))
+	testGetSealingWork(t, local, xephash.NewFaker())
 }
 
 func testGetSealingWork(t *testing.T, chainConfig ctypes.ChainConfigurator, engine consensus.Engine) {

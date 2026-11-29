@@ -28,7 +28,7 @@ func ecip1017BlockReward(config ctypes.ChainConfigurator, header *types.Header, 
 	blockReward := vars.FrontierBlockReward
 
 	// Ensure value 'era' is configured.
-	eraLen := config.GetEthashECIP1017EraRounds()
+	eraLen := config.GetXephashECIP1017EraRounds()
 	era := GetBlockEra(header.Number, new(big.Int).SetUint64(*eraLen))
 	wr := GetBlockWinnerRewardByEra(era, blockReward)                    // wr "winner reward". 5, 4, 3.2, 2.56, ...
 	wurs := GetBlockWinnerRewardForUnclesByEra(era, uncles, blockReward) // wurs "winner uncle rewards"

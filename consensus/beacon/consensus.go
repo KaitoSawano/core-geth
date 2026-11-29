@@ -59,7 +59,7 @@ var (
 // is only used for necessary consensus checks. The legacy consensus engine can be any
 // engine implements the consensus interface (except the beacon itself).
 type Beacon struct {
-	ethone consensus.Engine // Original consensus engine used in eth1, e.g. ethash or clique
+	ethone consensus.Engine // Original consensus engine used in eth1, e.g. xephash or clique
 }
 
 // New creates a consensus engine with the given embedded eth1 engine.
@@ -113,7 +113,7 @@ func errOut(n int, err error) chan error {
 // Note, this function will not verify the header validity but just split them.
 func (beacon *Beacon) splitHeaders(chain consensus.ChainHeaderReader, headers []*types.Header) ([]*types.Header, []*types.Header, error) {
 	// TTD is not defined yet, all headers should be in legacy format.
-	ttd := chain.Config().GetEthashTerminalTotalDifficulty()
+	ttd := chain.Config().GetXephashTerminalTotalDifficulty()
 	if ttd == nil {
 		return headers, nil, nil
 	}
@@ -462,12 +462,12 @@ func (beacon *Beacon) SetThreads(threads int) {
 // It depends on the parentHash already being stored in the database.
 // If the parentHash is not stored in the database a UnknownAncestor error is returned.
 func IsTTDReached(chain consensus.ChainHeaderReader, parentHash common.Hash, parentNumber uint64) (bool, error) {
-	if chain.Config().GetEthashTerminalTotalDifficulty() == nil {
+	if chain.Config().GetXephashTerminalTotalDifficulty() == nil {
 		return false, nil
 	}
 	td := chain.GetTd(parentHash, parentNumber)
 	if td == nil {
 		return false, consensus.ErrUnknownAncestor
 	}
-	return td.Cmp(chain.Config().GetEthashTerminalTotalDifficulty()) >= 0, nil
+	return td.Cmp(chain.Config().GetXephashTerminalTotalDifficulty()) >= 0, nil
 }

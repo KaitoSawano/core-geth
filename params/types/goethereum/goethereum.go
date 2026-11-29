@@ -86,7 +86,7 @@ type ChainConfig struct {
 	EWASMBlock *big.Int `json:"ewasmBlock,omitempty"` // EWASM switch block (nil = no fork, 0 = already activated)
 
 	// Various consensus engines
-	Ethash    *ctypes.EthashConfig `json:"ethash,omitempty"`
+	Xephash    *ctypes.XephashConfig `json:"xephash,omitempty"`
 	Clique    *ctypes.CliqueConfig `json:"clique,omitempty"`
 	Lyra2     *ctypes.Lyra2Config  `json:"lyra2,omitempty"`
 	IsDevMode bool                 `json:"isDev,omitempty"`
@@ -126,11 +126,11 @@ func (c *ChainConfig) String() string {
 	}
 	banner += fmt.Sprintf("Chain ID:  %v (%s)\n", c.ChainID, network)
 	switch {
-	case c.Ethash != nil:
+	case c.Xephash != nil:
 		if c.TerminalTotalDifficulty == nil {
-			banner += "Consensus: Ethash (proof-of-work)\n"
+			banner += "Consensus: Xephash (proof-of-work)\n"
 		} else {
-			banner += "Consensus: Beacon (proof-of-stake), merged from Ethash (proof-of-work)\n"
+			banner += "Consensus: Beacon (proof-of-stake), merged from Xephash (proof-of-work)\n"
 		}
 	case c.Clique != nil:
 		if c.TerminalTotalDifficulty == nil {
@@ -144,7 +144,7 @@ func (c *ChainConfig) String() string {
 	banner += "\n"
 	banner += fmt.Sprintf(`_ Block-based Forks: %v`, confp.BlockForks(c))
 	banner += fmt.Sprintf(`_ Time-based Forks: %v`, confp.TimeForks(c, 0))
-	banner += fmt.Sprintf(`_ TTD: %v`, c.GetEthashTerminalTotalDifficulty())
+	banner += fmt.Sprintf(`_ TTD: %v`, c.GetXephashTerminalTotalDifficulty())
 
 	// // Create a list of forks with a short description of them. Forks that only
 	// // makes sense for mainnet should be optional at printing to avoid bloating

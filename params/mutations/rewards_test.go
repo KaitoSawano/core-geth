@@ -418,7 +418,7 @@ func TestAccumulateRewards(t *testing.T) {
 			bn := c.block
 			era := GetBlockEra(bn, eraLen)
 			header.Number = bn
-			blockReward := ctypes.EthashBlockReward(config, header.Number)
+			blockReward := ctypes.XephashBlockReward(config, header.Number)
 			for i, uncle := range uncles {
 				// Randomize uncle numbers with bound ( n-1 <= uncleNum <= n-7 ), where n is current head number
 				// See yellowpaper@11.1 for ommer validation reference. I expect n-7 is 6th-generation ommer.

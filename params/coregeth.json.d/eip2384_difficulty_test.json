@@ -26,7 +26,7 @@
     "eip2028FBlock": 0,
     "eip2200FBlock": 0,
     "eip2384FBlock": 0,
-    "ethash": {},
+    "xephash": {},
     "difficultyBombDelays": {
         "0x0": "0x895440"
     },

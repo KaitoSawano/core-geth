@@ -27,7 +27,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/consensus"
 	"github.com/ethereum/go-ethereum/consensus/beacon"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
 	"github.com/ethereum/go-ethereum/core/txpool"
@@ -78,7 +78,7 @@ func newTestBackendWithGenerator(blocks int, shanghai bool, generator func(int, 
 		// Create a database pre-initialize with a genesis block
 		db                      = rawdb.NewMemoryDatabase()
 		config                  = params.TestChainConfig
-		engine consensus.Engine = ethash.NewFaker()
+		engine consensus.Engine = xephash.NewFaker()
 	)
 
 	if shanghai {
@@ -103,7 +103,7 @@ func newTestBackendWithGenerator(blocks int, shanghai bool, generator func(int, 
 			ShanghaiTime:                  u64(0),
 			TerminalTotalDifficulty:       big.NewInt(0),
 			TerminalTotalDifficultyPassed: true,
-			Ethash:                        new(ctypes.EthashConfig),
+			Xephash:                        new(ctypes.XephashConfig),
 		}
 		engine = beacon.NewFaker()
 	}

@@ -116,8 +116,8 @@ COMMANDS:
    inspect                            Inspect the storage size for each type of data in the database
    js                                 Execute the specified JavaScript files
    license                            Display license information
-   makecache                          Generate ethash verification cache (for testing)
-   makedag                            Generate ethash mining DAG (for testing)
+   makecache                          Generate xephash verification cache (for testing)
+   makedag                            Generate xephash mining DAG (for testing)
    removedb                           Remove blockchain and state databases
    show-deprecated-flags              Show flags that have been deprecated
    version                            Print version numbers
@@ -167,14 +167,14 @@ DEVELOPER CHAIN OPTIONS:
   --dev.pow                           Ephemeral proof-of-work network with a pre-funded developer account, mining enabled
 
 ETHASH OPTIONS:
-  --ethash.cachedir value             Directory to store the ethash verification caches (default = inside the datadir)
-  --ethash.cachesinmem value          Number of recent ethash caches to keep in memory (16MB each) (default: 2)
-  --ethash.cachesondisk value         Number of recent ethash caches to keep on disk (16MB each) (default: 3)
-  --ethash.cacheslockmmap             Lock memory maps of recent ethash caches
-  --ethash.dagdir value               Directory to store the ethash mining DAGs (default: "/Users/ziogaschr/Library/Ethash")
-  --ethash.dagsinmem value            Number of recent ethash mining DAGs to keep in memory (1+GB each) (default: 1)
-  --ethash.dagsondisk value           Number of recent ethash mining DAGs to keep on disk (1+GB each) (default: 2)
-  --ethash.dagslockmmap               Lock memory maps for recent ethash mining DAGs
+  --xephash.cachedir value             Directory to store the xephash verification caches (default = inside the datadir)
+  --xephash.cachesinmem value          Number of recent xephash caches to keep in memory (16MB each) (default: 2)
+  --xephash.cachesondisk value         Number of recent xephash caches to keep on disk (16MB each) (default: 3)
+  --xephash.cacheslockmmap             Lock memory maps of recent xephash caches
+  --xephash.dagdir value               Directory to store the xephash mining DAGs (default: "/Users/ziogaschr/Library/Xephash")
+  --xephash.dagsinmem value            Number of recent xephash mining DAGs to keep in memory (1+GB each) (default: 1)
+  --xephash.dagsondisk value           Number of recent xephash mining DAGs to keep on disk (1+GB each) (default: 2)
+  --xephash.dagslockmmap               Lock memory maps for recent xephash mining DAGs
 
 TRANSACTION POOL OPTIONS:
   --txpool.locals value               Comma separated accounts to treat as locals (no flush, priority inclusion)

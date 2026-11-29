@@ -41,7 +41,7 @@
     "eip1559FBlock": 10499401,
     "eip3541FBlock": 10499401,
     "eip3529FBlock": 10499401,
-    "ethash": {},
+    "xephash": {},
     "terminalTotalDifficulty": 50000000000000000,
     "terminalTotalDifficultyPassed": true,
     "difficultyBombDelays": {

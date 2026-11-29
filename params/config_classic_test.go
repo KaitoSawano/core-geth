@@ -12,7 +12,7 @@ func TestClassicDAO(t *testing.T) {
 		big.NewInt(10_000_000),
 	}
 	for _, bn := range blockNumbers {
-		if ClassicChainConfig.IsEnabled(ClassicChainConfig.GetEthashEIP779Transition, bn) {
+		if ClassicChainConfig.IsEnabled(ClassicChainConfig.GetXephashEIP779Transition, bn) {
 			t.Fatal("bad")
 		}
 	}

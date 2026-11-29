@@ -15,7 +15,7 @@
 
 
 
-### ethash_getHashrate
+### xephash_getHashrate
 
 GetHashrate returns the current hashrate for local CPU miner and remote miner.
 
@@ -67,7 +67,7 @@ _None_
 === "Shell HTTP"
 
 	``` shell
-	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "ethash_getHashrate", "params": []}'
+	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "xephash_getHashrate", "params": []}'
 	```
 
 
@@ -77,14 +77,14 @@ _None_
 === "Shell WebSocket"
 
 	``` shell
-	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "ethash_getHashrate", "params": []}'
+	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "xephash_getHashrate", "params": []}'
 	```
 
 
 === "Javascript Console"
 
 	``` js
-	ethash.getHashrate();
+	xephash.getHashrate();
 	```
 
 
@@ -93,11 +93,11 @@ _None_
 <p>
 ```go
 func (api *API) GetHashrate() uint64 {
-	return uint64(api.ethash.Hashrate())
+	return uint64(api.xephash.Hashrate())
 }// GetHashrate returns the current hashrate for local CPU miner and remote miner.
 
 ```
-<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/ethash/api.go#L111" target="_">View on GitHub →</a>
+<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/xephash/api.go#L111" target="_">View on GitHub →</a>
 </p>
 </details>
 
@@ -105,7 +105,7 @@ func (api *API) GetHashrate() uint64 {
 
 
 
-### ethash_getWork
+### xephash_getWork
 
 GetWork returns a work package for external miner.
 
@@ -173,7 +173,7 @@ num4string <code>[4]string</code>
 === "Shell HTTP"
 
 	``` shell
-	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "ethash_getWork", "params": []}'
+	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "xephash_getWork", "params": []}'
 	```
 
 
@@ -183,14 +183,14 @@ num4string <code>[4]string</code>
 === "Shell WebSocket"
 
 	``` shell
-	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "ethash_getWork", "params": []}'
+	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "xephash_getWork", "params": []}'
 	```
 
 
 === "Javascript Console"
 
 	``` js
-	ethash.getWork();
+	xephash.getWork();
 	```
 
 
@@ -199,7 +199,7 @@ num4string <code>[4]string</code>
 <p>
 ```go
 func (api *API) GetWork() ([4]string, error) {
-	if api.ethash.remote == nil {
+	if api.xephash.remote == nil {
 		return [4]string{}, errors.New("not supported")
 	}
 	var (
@@ -207,9 +207,9 @@ func (api *API) GetWork() ([4]string, error) {
 		errc	= make(chan error, 1)
 	)
 	select {
-	case api.ethash.remote.fetchWorkCh <- &sealWork{errc: errc, res: workCh}:
-	case <-api.ethash.remote.exitCh:
-		return [4]string{}, errEthashStopped
+	case api.xephash.remote.fetchWorkCh <- &sealWork{errc: errc, res: workCh}:
+	case <-api.xephash.remote.exitCh:
+		return [4]string{}, errXephashStopped
 	}
 	select {
 	case work := <-workCh:
@@ -227,7 +227,7 @@ func (api *API) GetWork() ([4]string, error) {
 //	result[3] - hex encoded block number
 
 ```
-<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/ethash/api.go#L42" target="_">View on GitHub →</a>
+<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/xephash/api.go#L42" target="_">View on GitHub →</a>
 </p>
 </details>
 
@@ -235,7 +235,7 @@ func (api *API) GetWork() ([4]string, error) {
 
 
 
-### ethash_submitHashrate
+### xephash_submitHashrate
 
 SubmitHashrate can be used for remote miners to submit their hash rate.
 This enables the node to report the combined hash rate of all miners
@@ -337,7 +337,7 @@ id <code>common.Hash</code>
 === "Shell HTTP"
 
 	``` shell
-	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "ethash_submitHashrate", "params": [<rate>, <id>]}'
+	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "xephash_submitHashrate", "params": [<rate>, <id>]}'
 	```
 
 
@@ -347,14 +347,14 @@ id <code>common.Hash</code>
 === "Shell WebSocket"
 
 	``` shell
-	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "ethash_submitHashrate", "params": [<rate>, <id>]}'
+	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "xephash_submitHashrate", "params": [<rate>, <id>]}'
 	```
 
 
 === "Javascript Console"
 
 	``` js
-	ethash.submitHashrate(rate,id);
+	xephash.submitHashrate(rate,id);
 	```
 
 
@@ -363,13 +363,13 @@ id <code>common.Hash</code>
 <p>
 ```go
 func (api *API) SubmitHashrate(rate hexutil.Uint64, id common.Hash) bool {
-	if api.ethash.remote == nil {
+	if api.xephash.remote == nil {
 		return false
 	}
 	var done = make(chan struct{}, 1)
 	select {
-	case api.ethash.remote.submitRateCh <- &hashrate{done: done, rate: uint64(rate), id: id}:
-	case <-api.ethash.remote.exitCh:
+	case api.xephash.remote.submitRateCh <- &hashrate{done: done, rate: uint64(rate), id: id}:
+	case <-api.xephash.remote.exitCh:
 		return false
 	}
 	<-done
@@ -382,7 +382,7 @@ func (api *API) SubmitHashrate(rate hexutil.Uint64, id common.Hash) bool {
 // between nodes.
 
 ```
-<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/ethash/api.go#L93" target="_">View on GitHub →</a>
+<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/xephash/api.go#L93" target="_">View on GitHub →</a>
 </p>
 </details>
 
@@ -390,7 +390,7 @@ func (api *API) SubmitHashrate(rate hexutil.Uint64, id common.Hash) bool {
 
 
 
-### ethash_submitWork
+### xephash_submitWork
 
 SubmitWork can be used by external miner to submit their POW solution.
 It returns an indication if the work was accepted.
@@ -523,7 +523,7 @@ digest <code>common.Hash</code>
 === "Shell HTTP"
 
 	``` shell
-	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "ethash_submitWork", "params": [<nonce>, <hash>, <digest>]}'
+	curl -X POST -H "Content-Type: application/json" http://localhost:8545 --data '{"jsonrpc": "2.0", "id": 42, "method": "xephash_submitWork", "params": [<nonce>, <hash>, <digest>]}'
 	```
 
 
@@ -533,14 +533,14 @@ digest <code>common.Hash</code>
 === "Shell WebSocket"
 
 	``` shell
-	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "ethash_submitWork", "params": [<nonce>, <hash>, <digest>]}'
+	wscat -c ws://localhost:8546 -x '{"jsonrpc": "2.0", "id": 1, "method": "xephash_submitWork", "params": [<nonce>, <hash>, <digest>]}'
 	```
 
 
 === "Javascript Console"
 
 	``` js
-	ethash.submitWork(nonce,hash,digest);
+	xephash.submitWork(nonce,hash,digest);
 	```
 
 
@@ -549,13 +549,13 @@ digest <code>common.Hash</code>
 <p>
 ```go
 func (api *API) SubmitWork(nonce types.BlockNonce, hash, digest common.Hash) bool {
-	if api.ethash.remote == nil {
+	if api.xephash.remote == nil {
 		return false
 	}
 	var errc = make(chan error, 1)
 	select {
-	case api.ethash.remote.submitWorkCh <- &mineResult{nonce: nonce, mixDigest: digest, hash: hash, errc: errc}:
-	case <-api.ethash.remote.exitCh:
+	case api.xephash.remote.submitWorkCh <- &mineResult{nonce: nonce, mixDigest: digest, hash: hash, errc: errc}:
+	case <-api.xephash.remote.exitCh:
 		return false
 	}
 	err := <-errc
@@ -565,7 +565,7 @@ func (api *API) SubmitWork(nonce types.BlockNonce, hash, digest common.Hash) boo
 // Note either an invalid solution, a stale work a non-existent work will return false.
 
 ```
-<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/ethash/api.go#L67" target="_">View on GitHub →</a>
+<a href="https://github.com/etclabscore/core-geth/blob/master/consensus/xephash/api.go#L67" target="_">View on GitHub →</a>
 </p>
 </details>
 

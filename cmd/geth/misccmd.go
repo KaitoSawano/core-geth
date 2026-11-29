@@ -24,7 +24,7 @@ import (
 	"strings"
 
 	"github.com/ethereum/go-ethereum/cmd/utils"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/internal/version"
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/urfave/cli/v2"
@@ -44,14 +44,14 @@ var (
 	makecacheCommand = &cli.Command{
 		Action:    makecache,
 		Name:      "makecache",
-		Usage:     "Generate ethash verification cache (for testing)",
+		Usage:     "Generate xephash verification cache (for testing)",
 		ArgsUsage: "<blockNum> <outputDir>",
 		Flags: []cli.Flag{
-			utils.EthashEpochLengthFlag,
+			utils.XephashEpochLengthFlag,
 		},
 		Category: "MISCELLANEOUS COMMANDS",
 		Description: `
-The makecache command generates an ethash cache in <outputDir>.
+The makecache command generates an xephash cache in <outputDir>.
 
 This command exists to support the system testing project.
 Regular users do not need to execute it.
@@ -60,14 +60,14 @@ Regular users do not need to execute it.
 	makedagCommand = &cli.Command{
 		Action:    makedag,
 		Name:      "makedag",
-		Usage:     "Generate ethash mining DAG (for testing)",
+		Usage:     "Generate xephash mining DAG (for testing)",
 		ArgsUsage: "<blockNum> <outputDir>",
 		Flags: []cli.Flag{
-			utils.EthashEpochLengthFlag,
+			utils.XephashEpochLengthFlag,
 		},
 		Category: "MISCELLANEOUS COMMANDS",
 		Description: `
-The makedag command generates an ethash DAG in <outputDir>.
+The makedag command generates an xephash DAG in <outputDir>.
 
 This command exists to support the system testing project.
 Regular users do not need to execute it.
@@ -104,7 +104,7 @@ and displays information about any security vulnerabilities that affect the curr
 	}
 )
 
-// makecache generates an ethash verification cache into the provided folder.
+// makecache generates an xephash verification cache into the provided folder.
 func makecache(ctx *cli.Context) error {
 	args := ctx.Args().Slice()
 	if len(args) != 2 {
@@ -115,14 +115,14 @@ func makecache(ctx *cli.Context) error {
 		utils.Fatalf("Invalid block number: %v", err)
 	}
 
-	epochLength := ctx.Uint64(utils.EthashEpochLengthFlag.Name)
+	epochLength := ctx.Uint64(utils.XephashEpochLengthFlag.Name)
 
-	ethash.MakeCache(block, epochLength, args[1])
+	xephash.MakeCache(block, epochLength, args[1])
 
 	return nil
 }
 
-// makedag generates an ethash mining DAG into the provided folder.
+// makedag generates an xephash mining DAG into the provided folder.
 func makedag(ctx *cli.Context) error {
 	args := ctx.Args().Slice()
 	if len(args) != 2 {
@@ -133,9 +133,9 @@ func makedag(ctx *cli.Context) error {
 		utils.Fatalf("Invalid block number: %v", err)
 	}
 
-	epochLength := ctx.Uint64(utils.EthashEpochLengthFlag.Name)
+	epochLength := ctx.Uint64(utils.XephashEpochLengthFlag.Name)
 
-	ethash.MakeDataset(block, epochLength, args[1])
+	xephash.MakeDataset(block, epochLength, args[1])
 
 	return nil
 }

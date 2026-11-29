@@ -22,7 +22,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/math"
-	"github.com/ethereum/go-ethereum/consensus/ethash"
+	"github.com/ethereum/go-ethereum/consensus/xephash"
 	"github.com/ethereum/go-ethereum/consensus/misc/eip4844"
 	"github.com/ethereum/go-ethereum/core"
 	"github.com/ethereum/go-ethereum/core/rawdb"
@@ -185,9 +185,9 @@ func (pre *Prestate) Apply(vmConfig vm.Config, chainConfig ctypes.ChainConfigura
 	}
 	// If DAO is supported/enabled, we need to handle it here. In geth 'proper', it's
 	// done in StateProcessor.Process(block, ...), right before transactions are applied.
-	isDAOSupport := chainConfig.IsEnabled(chainConfig.GetEthashEIP779Transition, new(big.Int).SetUint64(pre.Env.Number))
+	isDAOSupport := chainConfig.IsEnabled(chainConfig.GetXephashEIP779Transition, new(big.Int).SetUint64(pre.Env.Number))
 	if isDAOSupport {
-		if daoNumber := chainConfig.GetEthashEIP779Transition(); daoNumber != nil && *daoNumber == pre.Env.Number {
+		if daoNumber := chainConfig.GetXephashEIP779Transition(); daoNumber != nil && *daoNumber == pre.Env.Number {
 			mutations.ApplyDAOHardFork(statedb)
 		}
 	}
@@ -389,10 +389,10 @@ func rlpHash(x interface{}) (h common.Hash) {
 	return h
 }
 
-// calcDifficulty is based on ethash.CalcDifficulty. This method is used in case
+// calcDifficulty is based on xephash.CalcDifficulty. This method is used in case
 // the caller does not provide an explicit difficulty, but instead provides only
 // parent timestamp + difficulty.
-// Note: this method only works for ethash engine.
+// Note: this method only works for xephash engine.
 func calcDifficulty(config ctypes.ChainConfigurator, number, currentTime, parentTime uint64,
 	parentDifficulty *big.Int, parentUncleHash common.Hash) *big.Int {
 	uncleHash := parentUncleHash
@@ -406,5 +406,5 @@ func calcDifficulty(config ctypes.ChainConfigurator, number, currentTime, parent
 		Number:     new(big.Int).SetUint64(number - 1),
 		Time:       parentTime,
 	}
-	return ethash.CalcDifficulty(config, currentTime, parent)
+	return xephash.CalcDifficulty(config, currentTime, parent)
 }

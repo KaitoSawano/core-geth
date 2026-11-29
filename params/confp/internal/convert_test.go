@@ -114,11 +114,11 @@ func TestCrush_SkipZeroValues(t *testing.T) {
 	if destinationEIP7FBlock == nil {
 		t.Fatal("destinationEIP7FBlock is nil")
 	}
-	destinationEIP100bFBlock := destination.Config.GetEthashEIP100BTransition()
+	destinationEIP100bFBlock := destination.Config.GetXephashEIP100BTransition()
 	if destinationEIP100bFBlock == nil {
 		t.Fatal("destinationEIP100bFBlock is nil")
 	}
-	destinationECIP1041FBlock := destination.Config.GetEthashECIP1041Transition()
+	destinationECIP1041FBlock := destination.Config.GetXephashECIP1041Transition()
 	if destinationECIP1041FBlock != nil {
 		t.Fatal("destinationECIP1041FBlock is NOT nil")
 	}
@@ -148,10 +148,10 @@ func TestCrush_SkipZeroValues(t *testing.T) {
 	if v := destination.Config.GetEIP7Transition(); v == nil || *v != *destinationEIP7FBlock {
 		t.Errorf("mismatch eip7 block, want: %v, got: %v", destinationEIP7FBlock, v)
 	}
-	if v := destination.Config.GetEthashEIP100BTransition(); v == nil || *v != *destinationEIP100bFBlock {
+	if v := destination.Config.GetXephashEIP100BTransition(); v == nil || *v != *destinationEIP100bFBlock {
 		t.Errorf("mismatch eip100b block, want: %v, got: %v", destinationEIP100bFBlock, v)
 	}
-	if v := destination.Config.GetEthashECIP1041Transition(); v != nil {
+	if v := destination.Config.GetXephashECIP1041Transition(); v != nil {
 		t.Errorf("mismatch ecip1041 block, want: nil, got: %v", v)
 	}
 }

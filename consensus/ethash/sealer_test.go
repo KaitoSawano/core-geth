@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with the go-ethereum library. If not, see <http://www.gnu.org/licenses/>.
 
-package ethash
+package xephash
 
 import (
 	"encoding/json"
@@ -38,7 +38,7 @@ func TestSealFakePoisson(t *testing.T) {
 		3, 10, 19, 33,
 	}
 	for _, c := range cases {
-		e := &Ethash{threads: c} // "threads" is actually the desired MEAN (lambda) of the Poisson distribution
+		e := &Xephash{threads: c} // "threads" is actually the desired MEAN (lambda) of the Poisson distribution
 		got := []float64{}
 		for i := 0; i < 20; i++ {
 			d := e.makePoissonFakeDelay()
@@ -47,7 +47,7 @@ func TestSealFakePoisson(t *testing.T) {
 		sort.Slice(got, func(i, j int) bool {
 			return got[i] < got[j]
 		})
-		t.Logf("ethash.threads,lamda=%2d %v", c, got)
+		t.Logf("xephash.threads,lamda=%2d %v", c, got)
 	}
 }
 
@@ -68,18 +68,18 @@ func TestRemoteNotify(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Create the custom ethash engine.
-	ethash := NewTester([]string{server.URL}, false)
-	defer ethash.Close()
+	// Create the custom xephash engine.
+	xephash := NewTester([]string{server.URL}, false)
+	defer xephash.Close()
 
 	// Stream a work task and ensure the notification bubbles out.
 	header := &types.Header{Number: big.NewInt(1), Difficulty: big.NewInt(100)}
 	block := types.NewBlockWithHeader(header)
 
-	ethash.Seal(nil, block, nil, nil)
+	xephash.Seal(nil, block, nil, nil)
 	select {
 	case work := <-sink:
-		if want := ethash.SealHash(header).Hex(); work[0] != want {
+		if want := xephash.SealHash(header).Hex(); work[0] != want {
 			t.Errorf("work packet hash mismatch: have %s, want %s", work[0], want)
 		}
 		epoch := calcEpoch(header.Number.Uint64(), epochLengthDefault)
@@ -112,20 +112,20 @@ func TestRemoteNotifyFull(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Create the custom ethash engine.
+	// Create the custom xephash engine.
 	config := Config{
 		PowMode:    ModeTest,
 		NotifyFull: true,
 		Log:        testlog.Logger(t, slog.LevelWarn),
 	}
-	ethash := New(config, []string{server.URL}, false)
-	defer ethash.Close()
+	xephash := New(config, []string{server.URL}, false)
+	defer xephash.Close()
 
 	// Stream a work task and ensure the notification bubbles out.
 	header := &types.Header{Number: big.NewInt(1), Difficulty: big.NewInt(100)}
 	block := types.NewBlockWithHeader(header)
 
-	ethash.Seal(nil, block, nil, nil)
+	xephash.Seal(nil, block, nil, nil)
 	select {
 	case work := <-sink:
 		if want := "0x" + strconv.FormatUint(header.Number.Uint64(), 16); work["number"] != want {
@@ -157,10 +157,10 @@ func TestRemoteMultiNotify(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Create the custom ethash engine.
-	ethash := NewTester([]string{server.URL}, false)
-	ethash.config.Log = testlog.Logger(t, slog.LevelWarn)
-	defer ethash.Close()
+	// Create the custom xephash engine.
+	xephash := NewTester([]string{server.URL}, false)
+	xephash.config.Log = testlog.Logger(t, slog.LevelWarn)
+	defer xephash.Close()
 
 	// Provide a results reader.
 	// Otherwise the unread results will be logged asynchronously
@@ -171,7 +171,7 @@ func TestRemoteMultiNotify(t *testing.T) {
 	for i := 0; i < cap(sink); i++ {
 		header := &types.Header{Number: big.NewInt(int64(i)), Difficulty: big.NewInt(100)}
 		block := types.NewBlockWithHeader(header)
-		ethash.Seal(nil, block, results, nil)
+		xephash.Seal(nil, block, results, nil)
 	}
 
 	for i := 0; i < cap(sink); i++ {
@@ -202,14 +202,14 @@ func TestRemoteMultiNotifyFull(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Create the custom ethash engine.
+	// Create the custom xephash engine.
 	config := Config{
 		PowMode:    ModeTest,
 		NotifyFull: true,
 		Log:        testlog.Logger(t, slog.LevelWarn),
 	}
-	ethash := New(config, []string{server.URL}, false)
-	defer ethash.Close()
+	xephash := New(config, []string{server.URL}, false)
+	defer xephash.Close()
 
 	// Provide a results reader.
 	// Otherwise the unread results will be logged asynchronously
@@ -220,7 +220,7 @@ func TestRemoteMultiNotifyFull(t *testing.T) {
 	for i := 0; i < cap(sink); i++ {
 		header := &types.Header{Number: big.NewInt(int64(i)), Difficulty: big.NewInt(100)}
 		block := types.NewBlockWithHeader(header)
-		ethash.Seal(nil, block, results, nil)
+		xephash.Seal(nil, block, results, nil)
 	}
 
 	for i := 0; i < cap(sink); i++ {
@@ -235,9 +235,9 @@ func TestRemoteMultiNotifyFull(t *testing.T) {
 
 // Tests whether stale solutions are correctly processed.
 func TestStaleSubmission(t *testing.T) {
-	ethash := NewTester(nil, true)
-	defer ethash.Close()
-	api := &API{ethash}
+	xephash := NewTester(nil, true)
+	defer xephash.Close()
+	api := &API{xephash}
 
 	fakeNonce, fakeDigest := types.BlockNonce{0x01, 0x02, 0x03}, common.HexToHash("deadbeef")
 
@@ -286,9 +286,9 @@ func TestStaleSubmission(t *testing.T) {
 
 	for id, c := range testcases {
 		for _, h := range c.headers {
-			ethash.Seal(nil, types.NewBlockWithHeader(h), results, nil)
+			xephash.Seal(nil, types.NewBlockWithHeader(h), results, nil)
 		}
-		if res := api.SubmitWork(fakeNonce, ethash.SealHash(c.headers[c.submitIndex]), fakeDigest); res != c.submitRes {
+		if res := api.SubmitWork(fakeNonce, xephash.SealHash(c.headers[c.submitIndex]), fakeDigest); res != c.submitRes {
 			t.Errorf("case %d submit result mismatch, want %t, get %t", id+1, c.submitRes, res)
 		}
 		if !c.submitRes {
@@ -312,7 +312,7 @@ func TestStaleSubmission(t *testing.T) {
 				t.Errorf("case %d block parent hash mismatch, want %s, get %s", id+1, c.headers[c.submitIndex].ParentHash.Hex(), res.Header().ParentHash.Hex())
 			}
 		case <-time.NewTimer(time.Second).C:
-			t.Errorf("case %d fetch ethash result timeout", id+1)
+			t.Errorf("case %d fetch xephash result timeout", id+1)
 		}
 	}
 }

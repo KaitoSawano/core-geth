@@ -258,7 +258,7 @@ type CoreGethChainConfig struct {
 	DisposalBlock *big.Int `json:"disposalBlock,omitempty"` // Bomb disposal HF block
 
 	// Various consensus engines
-	Ethash    *ctypes.EthashConfig `json:"ethash,omitempty"`
+	Xephash    *ctypes.XephashConfig `json:"xephash,omitempty"`
 	Clique    *ctypes.CliqueConfig `json:"clique,omitempty"`
 	Lyra2     *ctypes.Lyra2Config  `json:"lyra2,omitempty"`
 	IsDevMode bool                 `json:"isDev,omitempty"`
@@ -287,8 +287,8 @@ type CoreGethChainConfig struct {
 func (c *CoreGethChainConfig) String() string {
 	var engine interface{}
 	switch {
-	case c.Ethash != nil:
-		engine = c.Ethash
+	case c.Xephash != nil:
+		engine = c.Xephash
 	case c.Clique != nil:
 		engine = c.Clique
 	case c.Lyra2 != nil:

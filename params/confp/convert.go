@@ -124,8 +124,8 @@ func Crush(dest, source interface{}, crushZeroValues bool) error {
 			return ctypes.UnsupportedConfigError(err, "consensus engine setter", engineType)
 		}
 		switch engineType {
-		case ctypes.ConsensusEngineT_Ethash:
-			k := reflect.TypeOf((*ctypes.EthashConfigurator)(nil)).Elem()
+		case ctypes.ConsensusEngineT_Xephash:
+			k := reflect.TypeOf((*ctypes.XephashConfigurator)(nil)).Elem()
 			if err := crush(k, fromProtocolSpecifier, toProtocolSpecifier, crushZeroValues); err != nil {
 				return err
 			}

@@ -35,11 +35,11 @@ var (
 // The total reward consists of the static block reward and rewards for
 // included uncles. The coinbase of each uncle block is also calculated.
 func GetRewards(config ctypes.ChainConfigurator, header *types.Header, uncles []*types.Header) (*uint256.Int, []*uint256.Int) {
-	if config.IsEnabled(config.GetEthashECIP1017Transition, header.Number) {
+	if config.IsEnabled(config.GetXephashECIP1017Transition, header.Number) {
 		return ecip1017BlockReward(config, header, uncles)
 	}
 
-	blockReward := ctypes.EthashBlockReward(config, header.Number)
+	blockReward := ctypes.XephashBlockReward(config, header.Number)
 
 	// Accumulate the rewards for the miner and any included uncles
 	uncleRewards := make([]*uint256.Int, len(uncles))

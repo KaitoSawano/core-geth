@@ -190,7 +190,7 @@ func TestIsPrecompiledContractEnabled(t *testing.T) {
 		})
 	}
 	for _, a := range homeCts {
-		addCaseWhere(params.AllEthashProtocolChanges, a, big.NewInt(0), true)
+		addCaseWhere(params.AllXephashProtocolChanges, a, big.NewInt(0), true)
 		addCaseWhere(params.MainnetChainConfig, a, big.NewInt(0), true)
 		addCaseWhere(params.MainnetChainConfig, a, new(big.Int).Sub(params.MainnetChainConfig.ByzantiumBlock, common.Big1), true)
 		addCaseWhere(params.MainnetChainConfig, a, params.MainnetChainConfig.ByzantiumBlock, true)
@@ -202,11 +202,11 @@ func TestIsPrecompiledContractEnabled(t *testing.T) {
 		addCaseWhere(params.MainnetChainConfig, a, new(big.Int).Add(params.MainnetChainConfig.ByzantiumBlock, common.Big1), true)
 	}
 	for _, a := range byzCts {
-		addCaseWhere(params.AllEthashProtocolChanges, a, big.NewInt(0), true)
+		addCaseWhere(params.AllXephashProtocolChanges, a, big.NewInt(0), true)
 		addCaseWhere(params.MainnetChainConfig, a, new(big.Int).Add(params.MainnetChainConfig.ByzantiumBlock, common.Big1), true)
 	}
 	for _, a := range nonCts {
-		addCaseWhere(params.AllEthashProtocolChanges, a, big.NewInt(0), false)
+		addCaseWhere(params.AllXephashProtocolChanges, a, big.NewInt(0), false)
 		addCaseWhere(params.MainnetChainConfig, a, new(big.Int).Sub(params.MainnetChainConfig.ByzantiumBlock, common.Big1), false)
 		addCaseWhere(params.MainnetChainConfig, a, new(big.Int).Add(params.MainnetChainConfig.ByzantiumBlock, common.Big1), false)
 	}

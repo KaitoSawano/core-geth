@@ -436,9 +436,9 @@ type b11rInput struct {
 	inWithdrawals string
 	inTxsRlp      string
 	inClique      string
-	ethash        bool
-	ethashMode    string
-	ethashDir     string
+	xephash        bool
+	xephashMode    string
+	xephashDir     string
 }
 
 func (args *b11rInput) get(base string) []string {
@@ -463,15 +463,15 @@ func (args *b11rInput) get(base string) []string {
 		out = append(out, "--seal.clique")
 		out = append(out, fmt.Sprintf("%v/%v", base, opt))
 	}
-	if args.ethash {
-		out = append(out, "--seal.ethash")
+	if args.xephash {
+		out = append(out, "--seal.xephash")
 	}
-	if opt := args.ethashMode; opt != "" {
-		out = append(out, "--seal.ethash.mode")
+	if opt := args.xephashMode; opt != "" {
+		out = append(out, "--seal.xephash.mode")
 		out = append(out, fmt.Sprintf("%v/%v", base, opt))
 	}
-	if opt := args.ethashDir; opt != "" {
-		out = append(out, "--seal.ethash.dir")
+	if opt := args.xephashDir; opt != "" {
+		out = append(out, "--seal.xephash.dir")
 		out = append(out, fmt.Sprintf("%v/%v", base, opt))
 	}
 	out = append(out, "--output.block")
@@ -498,7 +498,7 @@ func TestB11r(t *testing.T) {
 			},
 			expOut: "exp.json",
 		},
-		{ // ethash test seal
+		{ // xephash test seal
 			base: "./testdata/21",
 			input: b11rInput{
 				inEnv:       "header.json",

@@ -32,7 +32,7 @@
         "eip2718FBlock": 0,
         "eip2929FBlock": 0,
         "eip2930FBlock": 0,
-        "ethash": {},
+        "xephash": {},
         "difficultyBombDelays": {
             "0x0": "0x895440"
         },

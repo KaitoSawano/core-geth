@@ -270,15 +270,15 @@ type ConsensusEngineT int
 
 const (
 	ConsensusEngineT_Unknown = iota
-	ConsensusEngineT_Ethash
+	ConsensusEngineT_Xephash
 	ConsensusEngineT_Clique
 	ConsensusEngineT_Lyra2
 )
 
 func (c ConsensusEngineT) String() string {
 	switch c {
-	case ConsensusEngineT_Ethash:
-		return "ethash"
+	case ConsensusEngineT_Xephash:
+		return "xephash"
 	case ConsensusEngineT_Clique:
 		return "clique"
 	case ConsensusEngineT_Lyra2:
@@ -288,8 +288,8 @@ func (c ConsensusEngineT) String() string {
 	}
 }
 
-func (c ConsensusEngineT) IsEthash() bool {
-	return c == ConsensusEngineT_Ethash
+func (c ConsensusEngineT) IsXephash() bool {
+	return c == ConsensusEngineT_Xephash
 }
 
 func (c ConsensusEngineT) IsClique() bool {
@@ -362,12 +362,12 @@ type CheckpointOracleConfig struct {
 	Threshold uint64           `json:"threshold"`
 }
 
-// EthashConfig is the consensus engine configs for proof-of-work based sealing.
-type EthashConfig struct{}
+// XephashConfig is the consensus engine configs for proof-of-work based sealing.
+type XephashConfig struct{}
 
 // String implements the stringer interface, returning the consensus engine details.
-func (c *EthashConfig) String() string {
-	return "ethash"
+func (c *XephashConfig) String() string {
+	return "xephash"
 }
 
 // CliqueConfig is the consensus engine configs for proof-of-authority based sealing.

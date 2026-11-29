@@ -503,7 +503,7 @@ func TestGeneratedConfigsEq(t *testing.T) {
 // TestConvertDefaultsBounce tests that for a few default Forks configuration values (which are used in tests),
 // that the convert-marshal-unmarshal cycle (here, a "bounce") results in equivalent chain configurations.
 // EIP1234 is used as a canary test since I have seen that fail most lately, and it involved some complicated
-// encoding and interdependencies (is Ethash, rel EIP649, map encoding vs. inferrable boolean field).
+// encoding and interdependencies (is Xephash, rel EIP649, map encoding vs. inferrable boolean field).
 func TestConvertDefaultsBounce(t *testing.T) {
 	safePrint := func(n *uint64) string {
 		if n == nil {
@@ -514,7 +514,7 @@ func TestConvertDefaultsBounce(t *testing.T) {
 	for _, forkName := range []string{"Constantinople", "Istanbul", "Berlin", "London", "ArrowGlacier"} {
 		t.Run(forkName, func(t *testing.T) {
 			forkConfig := Forks[forkName]
-			eip1234 := forkConfig.GetEthashEIP1234Transition()
+			eip1234 := forkConfig.GetXephashEIP1234Transition()
 
 			// Crush the original config (type) into the CoreGeth chain config data type.
 			coreGethConfig := &coregeth.CoreGethChainConfig{}
@@ -524,7 +524,7 @@ func TestConvertDefaultsBounce(t *testing.T) {
 			}
 
 			// Read the EIP1234 value from the converted version.
-			cg1234 := coreGethConfig.GetEthashEIP1234Transition()
+			cg1234 := coreGethConfig.GetXephashEIP1234Transition()
 
 			t.Logf("DEBUG1/%s eip=%s cg=%s", forkName, safePrint(eip1234), safePrint(cg1234))
 
@@ -543,7 +543,7 @@ func TestConvertDefaultsBounce(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			cg2_1234 := coreGethConfig2.GetEthashEIP1234Transition()
+			cg2_1234 := coreGethConfig2.GetXephashEIP1234Transition()
 
 			t.Logf("DEBUG2/%s eip=%s cg=%s cg2=%s", forkName, safePrint(eip1234), safePrint(cg1234), safePrint(cg2_1234))
 

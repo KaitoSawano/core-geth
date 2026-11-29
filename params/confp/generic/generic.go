@@ -45,7 +45,7 @@ func (c GenericCC) DAOSupport() bool {
 		return gc.DAOForkSupport
 	}
 	if mg, ok := c.ChainConfigurator.(*coregeth.CoreGethChainConfig); ok {
-		return mg.GetEthashEIP779Transition() != nil
+		return mg.GetXephashEIP779Transition() != nil
 	}
 	panic(fmt.Sprintf("uimplemented DAO logic, config: %v", c.ChainConfigurator))
 }

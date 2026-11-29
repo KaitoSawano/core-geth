@@ -29,6 +29,6 @@
     "ecip1017EraRounds": 0,
     "ecbp1100FBlock": 0,
     "disposalBlock": 0,
-    "ethash": {},
+    "xephash": {},
     "requireBlockHashes": null
 }

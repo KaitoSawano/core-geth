@@ -27,7 +27,7 @@ import (
 // the rules.
 // PTAL(meowsbits)
 func LookupInstructionSet(config ctypes.ChainConfigurator, blockN *big.Int, blockTime *uint64) (JumpTable, error) {
-	is := instructionSetForConfig(config, config.GetEthashTerminalTotalDifficultyPassed(), blockN, blockTime)
+	is := instructionSetForConfig(config, config.GetXephashTerminalTotalDifficultyPassed(), blockN, blockTime)
 	if is != nil {
 		return *is, nil
 	}

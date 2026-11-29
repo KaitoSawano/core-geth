@@ -123,17 +123,17 @@ var (
 		Name:  "seal.clique",
 		Usage: "Seal block with Clique. `stdin` or file name of where to find the Clique sealing data.",
 	}
-	SealEthashFlag = &cli.BoolFlag{
-		Name:  "seal.ethash",
-		Usage: "Seal block with ethash.",
+	SealXephashFlag = &cli.BoolFlag{
+		Name:  "seal.xephash",
+		Usage: "Seal block with xephash.",
 	}
-	SealEthashDirFlag = &cli.StringFlag{
-		Name:  "seal.ethash.dir",
-		Usage: "Path to ethash DAG. If none exists, a new DAG will be generated.",
+	SealXephashDirFlag = &cli.StringFlag{
+		Name:  "seal.xephash.dir",
+		Usage: "Path to xephash DAG. If none exists, a new DAG will be generated.",
 	}
-	SealEthashModeFlag = &cli.StringFlag{
-		Name:  "seal.ethash.mode",
-		Usage: "Defines the type and amount of PoW verification an ethash engine makes.",
+	SealXephashModeFlag = &cli.StringFlag{
+		Name:  "seal.xephash.mode",
+		Usage: "Defines the type and amount of PoW verification an xephash engine makes.",
 		Value: "normal",
 	}
 	RewardFlag = &cli.Int64Flag{

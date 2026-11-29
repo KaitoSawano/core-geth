@@ -13,7 +13,7 @@
     "eip213FBlock": 0,
     "eip214FBlock": 0,
     "eip658FBlock": 0,
-    "ethash": {},
+    "xephash": {},
     "difficultyBombDelays": {
         "0x0": "0x2dc6c0"
     },

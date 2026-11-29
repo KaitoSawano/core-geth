@@ -35,7 +35,7 @@
         "eip2929FBlock": 0,
         "eip2930FBlock": 0,
         "disposalBlock": 0,
-        "ethash": {},
+        "xephash": {},
         "requireBlockHashes": null
     },
     "nonce": "0x0",
