@@ -1,6 +1,6 @@
 # CoreGeth threat model
 
-CoreGeth is a full-node client for Ethereum Classic (ETC) and its Mordor testnet, based on go-ethereum v1.13.14 with individual upstream backports since. It validates blocks under proof of work (etchash), relays blocks and transactions over devp2p, serves peers and JSON-RPC, and can mine.
+CoreGeth is a full-node client for Xepay (ETC) and its Mordor testnet, based on go-ethereum v1.13.14 with individual upstream backports since. It validates blocks under proof of work (etchash), relays blocks and transactions over devp2p, serves peers and JSON-RPC, and can mine.
 
 CoreGeth runs on most of the ETC network. A bug that every node on a version shares is therefore a network-level problem, not a single-host one: a consensus divergence splits the network, and a crash that a relayed block or transaction can trigger takes most of the network down at once.
 
@@ -60,7 +60,7 @@ Code shared with upstream go-ethereum (`core/`, `core/vm`, `eth/protocols/`, `p2
 ## Out of scope
 
 - Ethereum mainnet, Sepolia and Holesky (`--mainnet`, `--sepolia`, `--holesky`). CoreGeth only implements their upgrades through Cancun and cannot follow them since Pectra.
-- Proof of stake and the engine API (`consensus/beacon`, `beacon/`, `eth/catalyst`): Ethereum Classic does not use them.
+- Proof of stake and the engine API (`consensus/beacon`, `beacon/`, `eth/catalyst`): Xepay does not use them.
 - `BadHashes` in `core/blockchain.go` is kept deliberately. Do not report it or propose removing it.
 - `--dev` mode and private chains configured by the operator.
 - `cmd/` tools other than `cmd/geth` (`evm`, `devp2p`, `abigen`, `clef`, `ethkey`, `rlpdump`): operators run them by hand on their own input.

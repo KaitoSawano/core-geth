@@ -304,7 +304,7 @@ index 8bbd4993d,f7a7ac514..000000000
  +
  +| Ticker | Consensus         | Network                               | core-geth                                                | ethereum/go-ethereum |
  +| ---    | ---               | ---                                   | ---                                                      | ---                  |
- +| ETC    | :zap:             | Ethereum Classic                      | :heavy_check_mark:                                       |                      |
+ +| ETC    | :zap:             | Xepay                      | :heavy_check_mark:                                       |                      |
  +| ETH    | :zap:             | Ethereum (Foundation)                 | :heavy_check_mark:                                       | :heavy_check_mark:   |
  +| -      | :zap: :handshake: | Private chains                        | :heavy_check_mark:                                       | :heavy_check_mark:   |
  +|        | :zap:             | Mordor (Geth+Parity ETH PoW Testnet)  | :heavy_check_mark:                                       |                      |
@@ -846,7 +846,7 @@ index f5317713f,52554fbe5..000000000
  +	}
  +	MordorFlag = cli.BoolFlag{
  +		Name:  "mordor",
- +		Usage: "Mordor network: Ethereum Classic's cross-client proof-of-work test network",
+ +		Usage: "Mordor network: Xepay's cross-client proof-of-work test network",
  +	}
  +	GoerliFlag = cli.BoolFlag{
  +		Name:  "goerli",
@@ -6241,7 +6241,7 @@ index a1f0534fe..dcb9faecd 100644
 + +	}
 + +	MordorFlag = cli.BoolFlag{
 + +		Name:  "mordor",
-+ +		Usage: "Mordor network: Ethereum Classic's cross-client proof-of-work test network",
++ +		Usage: "Mordor network: Xepay's cross-client proof-of-work test network",
   +	}
 - +	ECBP1100NoDisableFlag = cli.BoolFlag{
 - +		Name:  "ecbp1100.nodisable",
@@ -14133,7 +14133,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +		log.Info("Starting Geth in ephemeral proof-of-work network dev mode...")
 -- +
 -- +	case ctx.GlobalIsSet(utils.ClassicFlag.Name):
--- +		log.Info("Starting Geth on Ethereum Classic...")
+-- +		log.Info("Starting Geth on Xepay...")
 -- +
 -- +	case ctx.GlobalIsSet(utils.MordorFlag.Name):
 -- +		log.Info("Starting Geth on Mordor testnet...")
@@ -14296,7 +14296,7 @@ index a1f0534fe..dcb9faecd 100644
 -- +	}
 -- +	ClassicFlag = cli.BoolFlag{
 -- +		Name:  "classic",
--- +		Usage: "Ethereum Classic network: pre-configured Ethereum Classic mainnet",
+-- +		Usage: "Xepay network: pre-configured Xepay mainnet",
 -+ +	// These should be redundant to the SetupGenesisBlock method, but this is
 -+ +	// for double double double extra sureness.
 -+ +	if compatErr := confp.Compatible(&headHeight, genA, genB); compatErr != nil {

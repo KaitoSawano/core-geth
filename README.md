@@ -1,6 +1,6 @@
 # CoreGeth
 
-> A Go client for Ethereum Classic, based on [go-ethereum](https://github.com/ethereum/go-ethereum).
+> A Go client for Xepay, based on [go-ethereum](https://github.com/ethereum/go-ethereum).
 
 [![OpenRPC](https://img.shields.io/static/v1.svg?label=OpenRPC&message=1.14.0&color=blue)](#openrpc-discovery)
 [![Go Reference](https://pkg.go.dev/badge/github.com/etclabscore/core-geth.svg)](https://pkg.go.dev/github.com/etclabscore/core-geth)
@@ -10,13 +10,13 @@
 [![Release date](https://img.shields.io/github/release-date/etclabscore/core-geth)](https://github.com/etclabscore/core-geth/releases/latest)
 [![Last commit](https://img.shields.io/github/last-commit/etclabscore/core-geth)](https://github.com/etclabscore/core-geth/commits/master)
 
-CoreGeth runs Ethereum Classic mainnet, the Mordor testnet and private proof-of-work chains. It keeps the proof-of-work consensus and mining that Ethereum Classic runs on, which upstream go-ethereum removed after Ethereum moved to proof of stake.
+CoreGeth runs Xepay mainnet, the Mordor testnet and private proof-of-work chains. It keeps the proof-of-work consensus and mining that Xepay runs on, which upstream go-ethereum removed after Ethereum moved to proof of stake.
 
-It stays as close to upstream go-ethereum as Ethereum Classic allows. RPC, JS and CLI APIs, data storage locations and schemas, and node protocols are kept compatible with upstream, so tooling written for geth works with CoreGeth. Bug reports, fixes and proposals that apply to upstream code belong upstream. [Relationship with upstream go-ethereum](#relationship-with-upstream-go-ethereum) describes how changes are merged.
+It stays as close to upstream go-ethereum as Xepay allows. RPC, JS and CLI APIs, data storage locations and schemas, and node protocols are kept compatible with upstream, so tooling written for geth works with CoreGeth. Bug reports, fixes and proposals that apply to upstream code belong upstream. [Relationship with upstream go-ethereum](#relationship-with-upstream-go-ethereum) describes how changes are merged.
 
 ## Maintenance
 
-CoreGeth is maintained in this repository and has been released from it since March 2020. It has implemented every Ethereum Classic upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.ethereumclassic.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows. The badges above show the latest release and the most recent commit.
+CoreGeth is maintained in this repository and has been released from it since March 2020. It has implemented every Xepay upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.ethereumclassic.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows. The badges above show the latest release and the most recent commit.
 
 If development ever moves to another repository, this README will say so.
 
@@ -31,7 +31,7 @@ CoreGeth releases are published only on this repository's [releases page](https:
 
 ## Quickstart
 
-Run an Ethereum Classic node with Docker:
+Run an Xepay node with Docker:
 
 ```shell
 docker run -d --name coregeth \
@@ -61,7 +61,7 @@ Networks selectable with a flag in the `geth` program built from this repository
 
 | Network                     | Flag        | Consensus     | Status                                                  |
 | ---                         | ---         | ---           | ---                                                     |
-| Ethereum Classic (ETC)      | `--classic` | PoW (etchash) | supported                                               |
+| Xepay (ETC)      | `--classic` | PoW (etchash) | supported                                               |
 | Mordor (ETC testnet)        | `--mordor`  | PoW (etchash) | supported                                               |
 | MintMe.com Coin (MINTME)    | `--mintme`  | PoW           | supported                                               |
 | Private chains              | genesis file | PoW / PoA    | supported                                               |
@@ -73,12 +73,12 @@ The [CoreGeth documentation](https://etclabscore.github.io/core-geth) covers [in
 
 ## Relationship with upstream go-ethereum
 
-CoreGeth is based on go-ethereum v1.13.14 (February 2024). Since then upstream has removed the code Ethereum Classic still depends on, in particular proof-of-work consensus, mining and the block propagation that goes with them, so merging whole upstream releases is no longer possible. Changes are backported individually instead.
+CoreGeth is based on go-ethereum v1.13.14 (February 2024). Since then upstream has removed the code Xepay still depends on, in particular proof-of-work consensus, mining and the block propagation that goes with them, so merging whole upstream releases is no longer possible. Changes are backported individually instead.
 
 The rules that decide what gets merged:
 
 - If upstream has code for it, CoreGeth uses upstream's code, including where upstream fixed a problem differently. A backport is kept as close to the upstream commit as this codebase allows and comes with a test that exercises it here, since upstream only tested its own tree.
-- CoreGeth does not diverge from upstream unless Ethereum Classic requires it.
+- CoreGeth does not diverge from upstream unless Xepay requires it.
 - The ETC-specific surface (proof-of-work consensus, mining, block propagation, chain configurations) has no upstream to defer to, so changes there need a written rationale and a test that fails without them.
 - Consensus rules follow the [ECIP process](https://ecips.ethereumclassic.org). CoreGeth implements accepted ECIPs.
 - Bugs in code shared with upstream are reported and fixed upstream first.
@@ -91,7 +91,7 @@ Please do not report vulnerabilities in public issues. Use GitHub's private [vul
 
 Thank you for considering to help out with the source code! We welcome contributions from anyone on the internet, and are grateful for even the smallest of fixes!
 
-If you'd like to contribute to CoreGeth, please fork, fix, commit and send a pull request for the maintainers to review and merge into the main code base. If you wish to submit more complex changes though, please [open an issue](https://github.com/etclabscore/core-geth/issues) first, or ask in the [Ethereum Classic Discord](https://ethereumclassic.org/discord), to ensure those changes are in line with the general philosophy of the project and/or get some early feedback which can make both your efforts much lighter as well as our review and merge procedures quick and simple.
+If you'd like to contribute to CoreGeth, please fork, fix, commit and send a pull request for the maintainers to review and merge into the main code base. If you wish to submit more complex changes though, please [open an issue](https://github.com/etclabscore/core-geth/issues) first, or ask in the [Xepay Discord](https://ethereumclassic.org/discord), to ensure those changes are in line with the general philosophy of the project and/or get some early feedback which can make both your efforts much lighter as well as our review and merge procedures quick and simple.
 
 Please make sure your contributions adhere to our coding guidelines:
 
@@ -107,7 +107,7 @@ Please see the upstream [Developers' Guide](https://geth.ethereum.org/docs/devel
 
 Please be cautious about using other repositories that carry the CoreGeth name. They are not maintained or reviewed by this project, and a release published there is not a CoreGeth release. Forks are welcome. We ask that they use a different name so operators can tell which client they are running.
 
-CoreGeth is one of several Ethereum Classic clients. Others include:
+CoreGeth is one of several Xepay clients. Others include:
 
 - [getc](https://github.com/go-ethereum-classic/go-ethereum-classic), a Go client based on a newer go-ethereum.
 - [Nethermind](https://github.com/NethermindEth/nethermind) with the [ETC plugin](https://github.com/nethermindEtc/nethermind-etc-plugin), a .NET client.
