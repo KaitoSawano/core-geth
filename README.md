@@ -16,7 +16,7 @@ It stays as close to upstream go-ethereum as Xepay allows. RPC, JS and CLI APIs,
 
 ## Maintenance
 
-CoreGeth is maintained in this repository and has been released from it since March 2020. It has implemented every Xepay upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.ethereumclassic.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows. The badges above show the latest release and the most recent commit.
+CoreGeth is maintained in this repository and has been released from it since March 2020. It has implemented every Xepay upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.xepay.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows. The badges above show the latest release and the most recent commit.
 
 If development ever moves to another repository, this README will say so.
 
@@ -80,7 +80,7 @@ The rules that decide what gets merged:
 - If upstream has code for it, CoreGeth uses upstream's code, including where upstream fixed a problem differently. A backport is kept as close to the upstream commit as this codebase allows and comes with a test that exercises it here, since upstream only tested its own tree.
 - CoreGeth does not diverge from upstream unless Xepay requires it.
 - The ETC-specific surface (proof-of-work consensus, mining, block propagation, chain configurations) has no upstream to defer to, so changes there need a written rationale and a test that fails without them.
-- Consensus rules follow the [ECIP process](https://ecips.ethereumclassic.org). CoreGeth implements accepted ECIPs.
+- Consensus rules follow the [ECIP process](https://ecips.xepay.org). CoreGeth implements accepted ECIPs.
 - Bugs in code shared with upstream are reported and fixed upstream first.
 
 ## Security
@@ -91,7 +91,7 @@ Please do not report vulnerabilities in public issues. Use GitHub's private [vul
 
 Thank you for considering to help out with the source code! We welcome contributions from anyone on the internet, and are grateful for even the smallest of fixes!
 
-If you'd like to contribute to CoreGeth, please fork, fix, commit and send a pull request for the maintainers to review and merge into the main code base. If you wish to submit more complex changes though, please [open an issue](https://github.com/etclabscore/core-geth/issues) first, or ask in the [Xepay Discord](https://ethereumclassic.org/discord), to ensure those changes are in line with the general philosophy of the project and/or get some early feedback which can make both your efforts much lighter as well as our review and merge procedures quick and simple.
+If you'd like to contribute to CoreGeth, please fork, fix, commit and send a pull request for the maintainers to review and merge into the main code base. If you wish to submit more complex changes though, please [open an issue](https://github.com/etclabscore/core-geth/issues) first, or ask in the [Xepay Discord](https://xepay.org/discord), to ensure those changes are in line with the general philosophy of the project and/or get some early feedback which can make both your efforts much lighter as well as our review and merge procedures quick and simple.
 
 Please make sure your contributions adhere to our coding guidelines:
 

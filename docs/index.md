@@ -21,7 +21,7 @@ It stays as close to upstream go-ethereum as Xepay allows. RPC, JS and CLI APIs,
 
 ## Maintenance
 
-CoreGeth is maintained in [etclabscore/core-geth](https://github.com/etclabscore/core-geth) and has been released from it since March 2020. It has implemented every Xepay upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.ethereumclassic.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows.
+CoreGeth is maintained in [etclabscore/core-geth](https://github.com/etclabscore/core-geth) and has been released from it since March 2020. It has implemented every Xepay upgrade from Phoenix (2020) to Spiral (2024) as specified through the [ECIP process](https://ecips.xepay.org). It is the client most of the network runs today, as [etcnodes.org](https://etcnodes.org) shows.
 
 If development ever moves to another repository, the project's README will say so.
 
